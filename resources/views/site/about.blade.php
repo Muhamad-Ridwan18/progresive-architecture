@@ -87,8 +87,8 @@
     {{-- Company Values --}}
     @if ($content['values'] && $valuesHavePhotos)
         {{-- Foto berketerangan sebaris tepat di bawah Vision, tanpa garis pemisah (mockup). Judul nilai = keterangan foto. --}}
-        <section class="container-page {{ $hasVisionMission ? 'mt-12 md:mt-16' : $gap }}" aria-label="Company values" data-layout="photos">
-            <ul class="grid gap-x-6 gap-y-10 {{ $valueColumns }}">
+        <section class="container-page {{ $hasVisionMission ? 'mt-12 md:mt-16' : $gap }} md:grid md:grid-cols-12 md:gap-x-6" aria-label="Company values" data-layout="photos">
+            <ul class="grid gap-x-6 gap-y-10 md:col-span-8 md:col-start-4 {{ $valueColumns }}">
                 @foreach ($content['values'] as $value)
                     @php $photo = $valuePhotos->get($value['id']); @endphp
                     <li>
