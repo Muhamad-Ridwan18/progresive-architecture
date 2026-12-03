@@ -22,15 +22,14 @@ class SaveAboutDraft
      */
     public function handle(AboutPage $page, array $content, int $expectedVersion, ?int $userId = null, ?string $editorId = null): AboutPage
     {
-        $memberIds = collect($content['team'] ?? [])
-            ->filter(fn ($member) => is_array($member) && filled($member['id'] ?? null))
-            ->pluck('id')
-            ->map(fn ($id) => (string) $id)
-            ->all();
+        // Id diambil dari state formulir MENTAH (termasuk item yang belum diberi nama/judul), supaya foto yang
+        // baru diunggah tidak terhapus sebelum teksnya diketik.
+        $memberIds = $this->itemIds($content['team'] ?? []);
+        $valueIds = $this->itemIds($content['values'] ?? []);
 
         $content = AboutContent::validated($content);
 
-        return DB::transaction(function () use ($page, $content, $memberIds, $expectedVersion, $userId, $editorId): AboutPage {
+        return DB::transaction(function () use ($page, $content, $memberIds, $valueIds, $expectedVersion, $userId, $editorId): AboutPage {
             $locked = AboutPage::query()->lockForUpdate()->findOrFail($page->getKey());
 
             // Versi usang ditolak, KECUALI penyimpanan terakhir dilakukan editor yang sama: permintaan
@@ -50,9 +49,23 @@ class SaveAboutDraft
             ])->save();
 
             $locked->pruneTeamPhotos($memberIds);
+            $locked->pruneValuePhotos($valueIds);
             $locked->syncStatus();
 
             return $locked->refresh();
         });
+    }
+
+    /**
+     * @param  mixed  $items  daftar item formulir (anggota tim atau nilai perusahaan)
+     * @return list<string>
+     */
+    private function itemIds(mixed $items): array
+    {
+        return collect($items)
+            ->filter(fn ($item) => is_array($item) && filled($item['id'] ?? null))
+            ->pluck('id')
+            ->map(fn ($id) => (string) $id)
+            ->all();
     }
 }

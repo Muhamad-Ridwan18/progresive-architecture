@@ -25,7 +25,7 @@
     <div>
         <label style="display:inline-block;cursor:pointer">
             <span class="fi-btn fi-btn-size-md fi-color-primary" style="display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:8px;background:var(--primary-600,#475569);color:#fff;font-size:14px;font-weight:600">
-                {{ $this->isTeamPhoto()
+                {{ $this->isTeamPhoto() || $this->isValuePhoto()
                     ? ($this->items->isEmpty() ? 'Upload photo' : 'Replace photo')
                     : ($this->isCover() ? ($this->items->isEmpty() ? 'Upload cover' : 'Replace cover') : 'Upload photos') }}
             </span>
@@ -99,7 +99,7 @@
     @endif
 
     {{-- Daftar gambar --}}
-    <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax({{ $this->isTeamPhoto() ? '240px' : ($this->isCover() ? '320px' : '220px') }},1fr))">
+    <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax({{ $this->isTeamPhoto() || $this->isValuePhoto() ? '240px' : ($this->isCover() ? '320px' : '220px') }},1fr))">
         @foreach ($this->items as $item)
             @php
                 $file = $item->file;
@@ -145,6 +145,13 @@
                                     <img src="{{ $thumb }}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:{{ $focal['x'] }}% {{ $focal['y'] }}%">
                                 </div>
                                 <div style="font-size:11px;opacity:.6">Tampil 4:5</div>
+                            </div>
+                        @elseif ($this->isValuePhoto())
+                            <div style="width:75%">
+                                <div style="aspect-ratio:4/3;overflow:hidden;border-radius:4px">
+                                    <img src="{{ $thumb }}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:{{ $focal['x'] }}% {{ $focal['y'] }}%">
+                                </div>
+                                <div style="font-size:11px;opacity:.6">Tampil 4:3</div>
                             </div>
                         @else
                         <div style="display:flex;gap:8px;align-items:flex-start">

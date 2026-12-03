@@ -53,7 +53,7 @@ final class AboutContent
                 'milestones' => self::items($raw['history']['milestones'] ?? [], ['year', 'title', 'description']),
             ],
             'vision_mission' => self::fields($raw['vision_mission'] ?? [], ['vision', 'mission']),
-            'values' => self::items($raw['values'] ?? [], ['title', 'description']),
+            'values' => self::values($raw['values'] ?? []),
             'statistics' => self::items($raw['statistics'] ?? [], ['value', 'label']),
             'team' => self::team($raw['team'] ?? []),
         ];
@@ -85,6 +85,7 @@ final class AboutContent
             'vision_mission.mission' => ['nullable', 'string', 'max:2000'],
 
             'values' => ['array', 'max:'.self::MAX_VALUES],
+            'values.*.id' => ['required', 'string', 'regex:/^[a-z0-9]{6,20}$/'],
             'values.*.title' => ['required', 'string', 'max:120'],
             'values.*.description' => ['nullable', 'string', 'max:600'],
 
@@ -123,16 +124,39 @@ final class AboutContent
      */
     private static function team(mixed $list): array
     {
+        return self::identified($list, ['name', 'position', 'bio'], 'l', 'name');
+    }
+
+    /**
+     * Nilai perusahaan: seperti anggota tim, tiap nilai punya `id` stabil yang mengaitkannya dengan fotonya
+     * (media_usages, peran `value:{id}`). Judulnya menjadi keterangan foto di website.
+     *
+     * @return list<array<string, ?string>>
+     */
+    private static function values(mixed $list): array
+    {
+        return self::identified($list, ['title', 'description'], 'v', 'title');
+    }
+
+    /**
+     * Daftar item berid: item tanpa isi dibuang; item lama tanpa id mendapat id deterministik (dari awalan,
+     * posisi, dan teks `$seedKey`) agar bentuk baku tetap sama setiap kali dinormalkan sampai disimpan.
+     *
+     * @param  list<string>  $keys
+     * @return list<array<string, ?string>>
+     */
+    private static function identified(mixed $list, array $keys, string $prefix, string $seedKey): array
+    {
         if (! is_array($list)) {
             return [];
         }
 
         return collect($list)
             ->filter(fn ($item) => is_array($item))
-            ->map(function (array $item, int|string $index): array {
-                $fields = self::fields($item, ['name', 'position', 'bio']);
+            ->map(function (array $item, int|string $index) use ($keys, $prefix, $seedKey): array {
+                $fields = self::fields($item, $keys);
                 $id = self::text($item['id'] ?? null);
-                $id = $id !== null && preg_match('/^[a-z0-9]{6,20}$/', $id) ? $id : 'l'.substr(md5($index.'|'.($fields['name'] ?? '')), 0, 11);
+                $id = $id !== null && preg_match('/^[a-z0-9]{6,20}$/', $id) ? $id : $prefix.substr(md5($index.'|'.($fields[$seedKey] ?? '')), 0, 11);
 
                 return ['id' => $id, ...$fields];
             })

@@ -58,23 +58,16 @@ class AboutPage extends Model
             || $this->mediaSignature(true) !== $this->mediaSignature(false);
     }
 
-    /**
-     * Foto di bawah visi dan misi (peran `gallery`), berurutan, hanya yang siap tampil. Keterangan tiap foto
-     * ada di `caption`. Versi published untuk website, draft untuk Preview admin.
-     *
-     * @return Collection<int, MediaUsage>
-     */
-    public function visionPhotos(bool $draft): Collection
-    {
-        return $this->usages($draft, self::ROLE_GALLERY)
-            ->filter(fn (MediaUsage $usage): bool => $usage->file->isReady())
-            ->values();
-    }
-
     /** Peran gambar untuk foto satu anggota tim (kolom `role` maksimal 30 karakter; id maksimal 20). */
     public static function teamRole(string $memberId): string
     {
         return 'team:'.$memberId;
+    }
+
+    /** Peran gambar untuk foto satu nilai perusahaan (Company Values), dengan batas yang sama. */
+    public static function valueRole(string $valueId): string
+    {
+        return 'value:'.$valueId;
     }
 
     /**
@@ -85,14 +78,17 @@ class AboutPage extends Model
      */
     public function teamPhotos(bool $draft): Collection
     {
-        return $this->mediaUsages()
-            ->where('is_draft', $draft)
-            ->where('role', 'like', 'team:%')
-            ->with('file')
-            ->orderBy('id')
-            ->get()
-            ->filter(fn (MediaUsage $usage): bool => $usage->file->isReady())
-            ->keyBy(fn (MediaUsage $usage): string => substr($usage->role, 5));
+        return $this->photosWithRolePrefix($draft, 'team:');
+    }
+
+    /**
+     * Foto nilai perusahaan yang siap tampil, dengan kunci id nilai. Judul nilai menjadi keterangan fotonya.
+     *
+     * @return Collection<string, MediaUsage>
+     */
+    public function valuePhotos(bool $draft): Collection
+    {
+        return $this->photosWithRolePrefix($draft, 'value:');
     }
 
     /**
@@ -104,11 +100,40 @@ class AboutPage extends Model
      */
     public function pruneTeamPhotos(array $keepIds): void
     {
-        $keep = array_map(self::teamRole(...), $keepIds);
+        $this->pruneDraftPhotosWithRolePrefix('team:', $keepIds);
+    }
+
+    /**
+     * Sama seperti pruneTeamPhotos(), untuk nilai perusahaan yang dihapus dari formulir.
+     *
+     * @param  list<string>  $keepIds
+     */
+    public function pruneValuePhotos(array $keepIds): void
+    {
+        $this->pruneDraftPhotosWithRolePrefix('value:', $keepIds);
+    }
+
+    /** @return Collection<string, MediaUsage> */
+    private function photosWithRolePrefix(bool $draft, string $prefix): Collection
+    {
+        return $this->mediaUsages()
+            ->where('is_draft', $draft)
+            ->where('role', 'like', $prefix.'%')
+            ->with('file')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (MediaUsage $usage): bool => $usage->file->isReady())
+            ->keyBy(fn (MediaUsage $usage): string => substr($usage->role, strlen($prefix)));
+    }
+
+    /** @param  list<string>  $keepIds */
+    private function pruneDraftPhotosWithRolePrefix(string $prefix, array $keepIds): void
+    {
+        $keep = array_map(fn (string $id): string => $prefix.$id, $keepIds);
 
         $this->mediaUsages()
             ->where('is_draft', true)
-            ->where('role', 'like', 'team:%')
+            ->where('role', 'like', $prefix.'%')
             ->whereNotIn('role', $keep)
             ->get()
             ->each->delete();

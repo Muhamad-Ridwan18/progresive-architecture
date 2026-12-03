@@ -50,13 +50,14 @@ class ProjectMediaManager extends Component
         $this->projectId = $projectId;
         $this->kind = in_array($kind, ['article', 'about'], true) ? $kind : 'project';
 
-        // Foto anggota tim About Us memakai peran `team:{id}`; id dibatasi agar cocok dengan kolom role.
-        $isTeamRole = $this->kind === 'about' && preg_match('/^team:[a-z0-9]{6,20}$/', $role) === 1;
+        // Foto anggota tim dan nilai perusahaan di About Us memakai peran `team:{id}` / `value:{id}`;
+        // id dibatasi agar cocok dengan kolom role.
+        $isAboutPhotoRole = $this->kind === 'about' && preg_match('/^(team|value):[a-z0-9]{6,20}$/', $role) === 1;
 
-        $this->role = $isTeamRole || in_array($role, [Project::ROLE_COVER, Project::ROLE_GALLERY], true) ? $role : Project::ROLE_GALLERY;
+        $this->role = $isAboutPhotoRole || in_array($role, [Project::ROLE_COVER, Project::ROLE_GALLERY], true) ? $role : Project::ROLE_GALLERY;
     }
 
-    /** Satu gambar saja (menggantikan yang lama) dengan titik fokus: cover dan foto anggota tim. */
+    /** Satu gambar saja (menggantikan yang lama) dengan titik fokus: cover, foto anggota tim, dan foto nilai. */
     public function isCover(): bool
     {
         return $this->role !== Project::ROLE_GALLERY;
@@ -71,6 +72,12 @@ class ProjectMediaManager extends Component
     public function isTeamPhoto(): bool
     {
         return str_starts_with($this->role, 'team:');
+    }
+
+    /** Foto satu nilai perusahaan (Company Values): tampil sebagai kotak 4:3 dengan judul nilai di bawahnya. */
+    public function isValuePhoto(): bool
+    {
+        return str_starts_with($this->role, 'value:');
     }
 
     /** Dipicu halaman editor setelah draft dikembalikan ke versi published. */

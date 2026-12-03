@@ -134,20 +134,10 @@ class ManageAboutUs extends Page
                 ->schema([
                     self::auto(Textarea::make('vision_mission.vision')->label('Vision')->rows(5)->maxLength(2000)),
                     self::auto(Textarea::make('vision_mission.mission')->label('Mission')->rows(5)->maxLength(2000)),
-                    Section::make('Photos')
-                        ->description('Opsional. Foto tampil sebaris di bawah visi dan misi; isi keterangan singkat di bawah tiap foto (mis. "Tropical Future"). Urutan mengikuti daftar. Foto ikut berubah bersama Publish.')
-                        ->compact()
-                        ->columnSpanFull()
-                        ->schema([
-                            Livewire::make(ProjectMediaManager::class, fn (): array => [
-                                'projectId' => AboutPage::current()->getKey(),
-                                'role' => AboutPage::ROLE_GALLERY,
-                                'kind' => 'about',
-                            ])->key('vision-photos'),
-                        ]),
                 ]),
 
             Section::make('Company Values')
+                ->description('Tiap nilai bisa diberi foto. Bila ada foto, nilai tampil sebaris di bawah Vision: foto dengan judul nilai sebagai keterangannya. Tanpa foto, tampil sebagai baris judul besar. Foto ikut berubah bersama Publish.')
                 ->collapsible()
                 ->collapsed()
                 ->schema([
@@ -155,8 +145,20 @@ class ManageAboutUs extends Page
                         Repeater::make('values')
                             ->label('Values')
                             ->schema([
+                                // Id stabil per nilai: mengaitkannya dengan foto (peran `value:{id}`) walau urutan berubah.
+                                Hidden::make('id')->default(fn (): string => Str::lower(Str::random(12))),
                                 self::auto(TextInput::make('title')->label('Title')->maxLength(120)),
                                 self::auto(Textarea::make('description')->label('Description')->rows(2)->maxLength(600)),
+                                Section::make('Photo')
+                                    ->description('Opsional. Tampil 4:3. Klik foto untuk menentukan titik fokus pemotongan.')
+                                    ->compact()
+                                    ->schema([
+                                        Livewire::make(ProjectMediaManager::class, fn (Get $get): array => [
+                                            'projectId' => AboutPage::current()->getKey(),
+                                            'role' => AboutPage::valueRole((string) $get('id')),
+                                            'kind' => 'about',
+                                        ])->key(fn (Get $get): string => 'value-photo-'.$get('id')),
+                                    ]),
                             ])
                             ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                             ->maxItems(AboutContent::MAX_VALUES)
