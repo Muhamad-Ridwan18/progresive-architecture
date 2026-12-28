@@ -122,13 +122,13 @@ class HomeProjectFramesTest extends TestCase
             ->assertDontSee('<b>tropis</b>', false);
     }
 
-    public function test_intro_falls_back_to_the_first_paragraph_of_the_company_description(): void
+    public function test_intro_falls_back_to_the_first_sentence_of_the_company_description(): void
     {
-        Settings::setMany(['company_description' => "Paragraf pertama studio.\n\nParagraf kedua yang tidak ikut."]);
+        Settings::setMany(['company_description' => "Kalimat pertama studio. Kalimat kedua yang tidak ikut.\n\nParagraf kedua."]);
 
         $this->get('/')->assertOk()
-            ->assertSee('<p>Paragraf pertama studio.</p>', false)
-            ->assertDontSee('<p>Paragraf kedua', false);
+            ->assertSee('<p>Kalimat pertama studio.</p>', false)
+            ->assertDontSee('<p>Kalimat kedua', false);
     }
 
     public function test_intro_is_only_on_the_plain_first_page(): void
@@ -137,5 +137,18 @@ class HomeProjectFramesTest extends TestCase
         $this->project('Rumah Tropis');
 
         $this->get('/?category='.$this->category->slug)->assertOk()->assertDontSee('aria-label="Introduction"', false);
+    }
+
+    public function test_tagline_is_the_home_headline_and_each_frame_shows_name_summary_and_facts(): void
+    {
+        Settings::setMany(['tagline' => 'Rumah Tropis, dirancang dan dibangun']);
+        $this->project('Rumah Tropis');
+
+        $this->get('/')->assertOk()
+            ->assertSee('<h1', false)
+            ->assertSee('Rumah Tropis, dirancang dan dibangun')
+            ->assertSee('Category')
+            ->assertSee('Residential')
+            ->assertSee('View project');
     }
 }

@@ -3,18 +3,7 @@
 @php
     $description = $project->description ? Str::limit(trim(preg_replace('/\s+/', ' ', $project->description)), 160) : null;
     // Urutan seperti lembar data di company profile: klien, tipologi, luas, lantai, lokasi, tahun, status.
-    $f = $project->facts;
-    $facts = array_filter([
-        'Category' => $project->category?->name,
-        'Client' => $f['Client'] ?? null,
-        'Typology' => $f['Typology'] ?? null,
-        'Land area' => $f['Land area'] ?? null,
-        'Building area' => $f['Building area'] ?? null,
-        'Storey' => $f['Storey'] ?? null,
-        'Location' => $project->location,
-        'Year' => $project->year,
-        'Status' => $f['Status'] ?? null,
-    ]);
+    $facts = $project->factList();
 @endphp
 
 <x-layouts.app

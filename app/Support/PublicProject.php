@@ -268,6 +268,27 @@ final class PublicProject
         ]);
     }
 
+    /**
+     * Lembar data proyek, urutan seperti company profile: kategori, klien, tipologi, luas, lantai, lokasi, tahun, status.
+     * Hanya yang terisi.
+     *
+     * @return array<string, string|int>
+     */
+    public function factList(): array
+    {
+        return array_filter([
+            'Category' => $this->category?->name,
+            'Client' => $this->facts['Client'] ?? null,
+            'Typology' => $this->facts['Typology'] ?? null,
+            'Land area' => $this->facts['Land area'] ?? null,
+            'Building area' => $this->facts['Building area'] ?? null,
+            'Storey' => $this->facts['Storey'] ?? null,
+            'Location' => $this->location,
+            'Year' => $this->year,
+            'Status' => $this->facts['Status'] ?? null,
+        ]);
+    }
+
     public function url(): string
     {
         return route('projects.show', $this->slug);

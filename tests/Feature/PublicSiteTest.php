@@ -165,7 +165,7 @@ class PublicSiteTest extends TestCase
 
         $response = $this->get('/')->assertOk();
 
-        $this->assertSame(8, substr_count($response->getContent(), 'data-project-link'));
+        $this->assertSame(8, substr_count($response->getContent(), '<article'));
         $response->assertSee('data-sentinel', false)->assertSee('page=2', false);
     }
 
@@ -175,7 +175,7 @@ class PublicSiteTest extends TestCase
 
         $page2 = $this->get('/?page=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        $this->assertSame(8, substr_count($page2->getContent(), 'data-project-link'));
+        $this->assertSame(8, substr_count($page2->getContent(), '<article'));
         $this->assertStringNotContainsString('<html', $page2->getContent(), 'Fragmen tidak boleh memuat layout.');
         // Setiap proyek satu bingkai penuh lebar dengan carousel sendiri.
         $this->assertSame(8, substr_count($page2->getContent(), 'data-carousel-track'));
@@ -187,7 +187,7 @@ class PublicSiteTest extends TestCase
 
         $last = $this->get('/?page=3', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        $this->assertSame(4, substr_count($last->getContent(), 'data-project-link'));
+        $this->assertSame(4, substr_count($last->getContent(), '<article'));
         $this->assertStringNotContainsString('data-sentinel', $last->getContent());
     }
 
@@ -209,7 +209,7 @@ class PublicSiteTest extends TestCase
 
         $restored = $this->get('/?upto=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        $this->assertSame(16, substr_count($restored->getContent(), 'data-project-link'));
+        $this->assertSame(16, substr_count($restored->getContent(), '<article'));
         $restored->assertSee('page=3', false);
     }
 
