@@ -79,6 +79,25 @@ class HomeCarouselTest extends TestCase
         $this->assertStringContainsString('srcset', $carousel);
     }
 
+    public function test_without_any_marked_project_the_carousel_shows_the_latest_live_projects(): void
+    {
+        $this->project('Proyek Satu', onHome: false);
+        $this->project('Proyek Dua', onHome: false);
+
+        $html = $this->get('/')->assertOk()->assertSee('data-carousel', false)->getContent();
+
+        $carousel = substr($html, strpos($html, 'data-carousel'), strpos($html, 'id="project-grid"') - strpos($html, 'data-carousel'));
+        $this->assertStringContainsString('Proyek Satu', $carousel);
+        $this->assertStringContainsString('Proyek Dua', $carousel);
+    }
+
+    public function test_intro_falls_back_to_the_first_paragraph_of_the_company_description(): void
+    {
+        Settings::setMany(['company_description' => "Paragraf pertama studio.\n\nParagraf kedua yang tidak ikut."]);
+
+        $this->get('/')->assertOk()->assertSee('<p>Paragraf pertama studio.</p>', false)->assertDontSee('<p>Paragraf kedua', false);
+    }
+
     public function test_carousel_skips_unpublished_projects_and_projects_without_a_cover(): void
     {
         $this->project('Masih Draft', onHome: true, publish: false);

@@ -84,22 +84,29 @@ class ProjectController extends Controller
     }
 
     /**
-     * Proyek untuk carousel Home: yang ditandai `show_on_home`, tayang, dan punya cover siap tampil.
+     * Proyek untuk carousel Home: yang ditandai `show_on_home` bila ada; bila belum ada yang ditandai, proyek terbaru
+     * yang tayang. Hanya yang punya cover siap tampil.
      *
      * @return Collection<int, PublicProject>
      */
     private function homeSlides(): Collection
     {
-        return Project::query()
+        $query = fn (bool $markedOnly) => Project::query()
             ->live()
-            ->where('show_on_home', true)
+            ->when($markedOnly, fn ($q) => $q->where('show_on_home', true))
+            ->whereHas('mediaUsages', fn ($q) => $q->where('is_draft', false)->where('role', Project::ROLE_COVER))
             ->with(['category', 'publishedCoverUsage.file'])
             ->inSiteOrder()
-            ->limit(self::MAX_SLIDES)
+            ->limit(self::MAX_SLIDES * 2)
             ->get()
             ->map(fn (Project $project) => PublicProject::published($project))
             ->filter(fn (PublicProject $project): bool => $project->cover?->file->isReady() === true)
+            ->take(self::MAX_SLIDES)
             ->values();
+
+        $marked = $query(true);
+
+        return $marked->isNotEmpty() ? $marked : $query(false);
     }
 
     /** Detail proyek (SRS 3.3). Hanya versi published; draft dan Archived tidak ditemukan. */

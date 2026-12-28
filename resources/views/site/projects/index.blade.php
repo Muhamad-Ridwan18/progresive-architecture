@@ -43,9 +43,13 @@
         </section>
     @endif
 
-    @if ($site['home_intro'] && $active === null && $loadedPages === 1 && $offset === 0)
+    @php
+        // Deskripsi singkat: isian "Home intro" bila ada; jika tidak, paragraf pertama deskripsi perusahaan.
+        $intro = $site['home_intro'] ?: \Illuminate\Support\Str::limit(trim(preg_split('/\R{2,}/', trim((string) $site['company_description']))[0] ?? ''), 360);
+    @endphp
+    @if ($intro && $active === null && $loadedPages === 1 && $offset === 0)
         <section class="container-page mt-10 md:mt-14" aria-label="Introduction">
-            <x-prose :text="$site['home_intro']" class="max-w-[68ch] text-lead md:ml-[25%]" />
+            <x-prose :text="$intro" class="max-w-[68ch] text-lead md:ml-[25%]" />
         </section>
     @endif
 
