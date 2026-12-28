@@ -112,43 +112,16 @@ class HomeProjectFramesTest extends TestCase
         $this->get('/', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee('data-carousel-track', false);
     }
 
-    public function test_home_intro_shows_from_settings_and_is_escaped(): void
+    public function test_home_is_only_the_project_list_without_a_headline_or_intro(): void
     {
-        Settings::setMany(['home_intro' => 'Studio desain <b>tropis</b>.']);
-
-        $this->get('/')->assertOk()
-            ->assertSee('aria-label="Introduction"', false)
-            ->assertSee('Studio desain', false)
-            ->assertDontSee('<b>tropis</b>', false);
-    }
-
-    public function test_intro_falls_back_to_the_first_sentence_of_the_company_description(): void
-    {
-        Settings::setMany(['company_description' => "Kalimat pertama studio. Kalimat kedua yang tidak ikut.\n\nParagraf kedua."]);
-
-        $this->get('/')->assertOk()
-            ->assertSee('<p>Kalimat pertama studio.</p>', false)
-            ->assertDontSee('<p>Kalimat kedua', false);
-    }
-
-    public function test_intro_is_only_on_the_plain_first_page(): void
-    {
-        Settings::setMany(['home_intro' => 'Studio desain.']);
+        Settings::setMany(['tagline' => 'Rumah Tropis, dirancang dan dibangun', 'company_description' => 'Studio desain tropis.']);
         $this->project('Rumah Tropis');
 
-        $this->get('/?category='.$this->category->slug)->assertOk()->assertDontSee('aria-label="Introduction"', false);
-    }
+        $html = $this->get('/')->assertOk()->assertDontSee('aria-label="Introduction"', false)->getContent();
 
-    public function test_tagline_is_the_home_headline_and_each_frame_shows_name_summary_and_facts(): void
-    {
-        Settings::setMany(['tagline' => 'Rumah Tropis, dirancang dan dibangun']);
-        $this->project('Rumah Tropis');
-
-        $this->get('/')->assertOk()
-            ->assertSee('<h1', false)
-            ->assertSee('Rumah Tropis, dirancang dan dibangun')
-            ->assertSee('Category')
-            ->assertSee('Residential')
-            ->assertSee('View project');
+        $this->assertStringContainsString('<h1 class="sr-only">', $html);
+        $this->assertStringNotContainsString('Rumah Tropis, dirancang dan dibangun</h1>', $html);
+        $this->assertStringContainsString('View project', $html);
+        $this->assertStringContainsString('Residential', $html);
     }
 }

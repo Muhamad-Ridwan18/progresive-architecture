@@ -62,11 +62,6 @@ class ManageSettings extends Page
                     Tab::make('General')->schema([
                         TextInput::make('site_name')->label('Site Name')->required()->maxLength(120),
                         TextInput::make('tagline')->label('Tagline')->maxLength(200),
-                        Textarea::make('home_intro')
-                            ->label('Home intro')
-                            ->helperText('Deskripsi singkat di bagian atas halaman Home. Bila kosong, dipakai paragraf pertama deskripsi perusahaan. Paragraf dipisahkan baris kosong.')
-                            ->rows(4)
-                            ->maxLength(600),
                         FileUpload::make('logo')
                             ->label('Logo')
                             ->image()
