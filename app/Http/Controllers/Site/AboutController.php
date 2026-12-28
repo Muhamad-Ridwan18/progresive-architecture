@@ -31,10 +31,16 @@ class AboutController extends Controller
         ] + $this->teamData($request, $content['team']));
     }
 
+    /** Alamat lama /about: About kini menjadi homepage. */
+    public function legacy(Request $request): RedirectResponse
+    {
+        return redirect(route('home', $request->query()), 301);
+    }
+
     /** Halaman Team lama dialihkan ke bagian Team di halaman About. */
     public function team(): RedirectResponse
     {
-        return redirect(route('about').'#team', 301);
+        return redirect(route('home').'#team', 301);
     }
 
     /**

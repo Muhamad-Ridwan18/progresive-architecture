@@ -52,7 +52,7 @@ class AboutHeroPhotoTest extends TestCase
     {
         app(PublishAbout::class)->handle($this->page());
 
-        $this->get('/about')->assertOk()->assertDontSee('data-hero', false);
+        $this->get('/')->assertOk()->assertDontSee('data-hero', false);
     }
 
     public function test_hero_photo_is_hidden_until_publish_then_shown_above_the_title(): void
@@ -65,7 +65,7 @@ class AboutHeroPhotoTest extends TestCase
         app(PublishAbout::class)->handle($page->refresh());
         $this->assertSame(PageStatus::Published, $page->refresh()->status);
 
-        $html = $this->get('/about')->assertOk()->assertSee('data-hero', false)->assertSee('srcset', false)->getContent();
+        $html = $this->get('/')->assertOk()->assertSee('data-hero', false)->assertSee('srcset', false)->getContent();
         $this->assertLessThan(strpos($html, 'Tentang kami'), strpos($html, 'data-hero'));
     }
 
@@ -77,7 +77,7 @@ class AboutHeroPhotoTest extends TestCase
         $this->uploadHero($page->refresh());
 
         $this->assertSame(PageStatus::UnpublishedChanges, $page->refresh()->status);
-        $this->get('/about')->assertOk()->assertDontSee('data-hero', false);
+        $this->get('/')->assertOk()->assertDontSee('data-hero', false);
     }
 
     public function test_replacing_the_hero_photo_keeps_a_single_one(): void

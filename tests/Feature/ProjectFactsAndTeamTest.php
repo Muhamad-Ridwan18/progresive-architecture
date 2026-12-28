@@ -112,7 +112,7 @@ class ProjectFactsAndTeamTest extends TestCase
         $this->assertStringContainsString('data-enter', $html);
         $this->assertStringContainsString('data-project-nav', $html);
 
-        $this->get('/')->assertOk()->assertSee('data-project-link', false)->assertSee('data-cover', false);
+        $this->get('/projects')->assertOk()->assertSee('data-project-link', false)->assertSee('data-cover', false);
     }
 
     // ---- Bagian Team di About ---------------------------------------------------------------------
@@ -133,7 +133,7 @@ class ProjectFactsAndTeamTest extends TestCase
             ['id' => 'nisa00000002', 'name' => 'Nisa Yasyfa Faridan', 'position' => 'Architect', 'bio' => null],
         ]);
 
-        $this->get('/about')->assertOk()
+        $this->get('/')->assertOk()
             ->assertSee('Hilmi Haerul Umam')->assertSee('Founder')
             ->assertSee('Nisa Yasyfa Faridan')->assertSee('Architect')
             ->assertSee(trim($bio));
@@ -142,15 +142,15 @@ class ProjectFactsAndTeamTest extends TestCase
     public function test_team_section_only_appears_on_about_when_there_are_members(): void
     {
         $this->publishTeam([]);
-        $this->get('/about')->assertOk()->assertDontSee('id="team"', false);
+        $this->get('/')->assertOk()->assertDontSee('id="team"', false);
 
         $this->publishTeam([['id' => 'siti00000001', 'name' => 'Siti', 'position' => 'Architect']]);
-        $this->get('/about')->assertOk()->assertSee('id="team"', false)->assertSee('Siti');
+        $this->get('/')->assertOk()->assertSee('id="team"', false)->assertSee('Siti');
     }
 
     public function test_old_team_url_redirects_to_the_team_section_of_about(): void
     {
-        $this->get('/team')->assertStatus(301)->assertRedirect(route('about').'#team');
+        $this->get('/team')->assertStatus(301)->assertRedirect(route('home').'#team');
     }
 
     public function test_draft_team_changes_are_not_on_the_team_page_before_publish(): void
@@ -160,7 +160,7 @@ class ProjectFactsAndTeamTest extends TestCase
         $page = AboutPage::current();
         app(SaveAboutDraft::class)->handle($page, ['overview' => ['heading' => 'About', 'body' => 'Studio.'], 'team' => [['id' => 'siti00000001', 'name' => 'Siti Baru', 'position' => 'Architect']]], $page->draft_version);
 
-        $this->get('/about')->assertSee('Siti Lama')->assertDontSee('Siti Baru');
+        $this->get('/')->assertSee('Siti Lama')->assertDontSee('Siti Baru');
     }
 
     public function test_team_starts_as_cards_only_with_every_profile_in_the_page_ready_to_open(): void
@@ -171,7 +171,7 @@ class ProjectFactsAndTeamTest extends TestCase
             ['id' => 'aldy00000003', 'name' => 'Aldy', 'position' => 'Architect', 'bio' => 'Bio Aldy'],
         ]);
 
-        $html = $this->get('/about')->assertOk()->getContent();
+        $html = $this->get('/')->assertOk()->getContent();
 
         // Awalnya tidak ada profil terbuka: laci tertutup, tiga profil tersembunyi, tiga kartu tampil.
         $this->assertStringContainsString('data-open="false"', $html);
@@ -193,13 +193,13 @@ class ProjectFactsAndTeamTest extends TestCase
             ['id' => 'nisa00000002', 'name' => 'Nisa', 'position' => 'Architect'],
         ]);
 
-        $selected = $this->get('/about?member=nisa00000002')->getContent();
+        $selected = $this->get('/?member=nisa00000002')->getContent();
         $this->assertStringContainsString('data-open="true"', $selected);
         $this->assertSame(1, preg_match_all('/data-profile="hilmi0000001"\s+hidden/', $selected));
         $this->assertSame(0, preg_match_all('/data-profile="nisa00000002"\s+hidden/', $selected));
         $this->assertStringContainsString('aria-current="true"', $selected);
 
-        $unknown = $this->get('/about?member=tidak-ada')->getContent();
+        $unknown = $this->get('/?member=tidak-ada')->getContent();
         $this->assertStringContainsString('data-open="false"', $unknown);
         $this->assertSame(2, preg_match_all('/data-profile="[a-z0-9]+"\s+hidden/', $unknown));
     }
@@ -218,7 +218,7 @@ class ProjectFactsAndTeamTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $menu = substr($html, strpos($html, 'id="site-menu"'), strpos($html, '</nav>', strpos($html, 'id="site-menu"')) - strpos($html, 'id="site-menu"'));
 
-        foreach (['Home', 'About', 'News', 'Contact'] as $item) {
+        foreach (['Projects', 'About', 'News', 'Contact'] as $item) {
             $this->assertStringContainsString($item, $menu);
         }
 

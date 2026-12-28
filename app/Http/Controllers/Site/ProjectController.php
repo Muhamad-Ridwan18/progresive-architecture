@@ -135,6 +135,6 @@ class ProjectController extends Controller
     /** @param array<string, mixed> $extra */
     private function listUrl(?Category $category, array $extra = []): string
     {
-        return route('home', array_filter(['category' => $category?->slug, ...$extra]));
+        return route('projects.index', array_filter(['category' => $category?->slug, ...$extra]));
     }
 }

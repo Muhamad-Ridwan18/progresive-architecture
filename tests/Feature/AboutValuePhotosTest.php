@@ -98,7 +98,7 @@ class AboutValuePhotosTest extends TestCase
 
         app(PublishAbout::class)->handle($page->refresh());
 
-        $html = $this->get('/about')->assertOk()
+        $html = $this->get('/')->assertOk()
             ->assertSee('data-layout="photos"', false)
             ->assertSee('srcset', false)
             ->assertSee('Deskripsi nilai')
@@ -117,7 +117,7 @@ class AboutValuePhotosTest extends TestCase
         $page->refresh();
         $this->upload($page, 'val000000001');
 
-        $this->get('/about')->assertOk()->assertSee('data-layout="rows"', false)->assertDontSee('srcset', false);
+        $this->get('/')->assertOk()->assertSee('data-layout="rows"', false)->assertDontSee('srcset', false);
         $this->get('/preview/about')->assertOk()->assertSee('data-layout="photos"', false)->assertSee('srcset', false);
     }
 
@@ -126,7 +126,7 @@ class AboutValuePhotosTest extends TestCase
         $page = $this->pageWithValues([['id' => 'val000000001', 'title' => 'Tropical future']]);
         app(PublishAbout::class)->handle($page);
 
-        $this->get('/about')->assertOk()->assertSee('data-layout="rows"', false)->assertSee('Tropical future');
+        $this->get('/')->assertOk()->assertSee('data-layout="rows"', false)->assertSee('Tropical future');
     }
 
     public function test_removing_a_value_removes_its_draft_photo(): void

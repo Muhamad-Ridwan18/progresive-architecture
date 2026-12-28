@@ -77,7 +77,7 @@ class HomeProjectFramesTest extends TestCase
         $this->project('Rumah Tropis', galleryPhotos: 2);
         $this->project('Paviliun');
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/projects')->assertOk()->getContent();
 
         // Hanya cover (tanpa carousel): satu gambar per proyek, bingkai berukuran rasio aslinya (1600x900 = 1,778).
         $this->assertSame(1, preg_match_all('/<img\s[^>]*alt="Rumah Tropis"/', $html));
@@ -90,7 +90,7 @@ class HomeProjectFramesTest extends TestCase
     {
         $this->project('Tanpa Foto', withCover: false);
 
-        $this->get('/')->assertOk()->assertSee('Tanpa Foto')->assertSee('aspect-ratio: 1.5', false);
+        $this->get('/projects')->assertOk()->assertSee('Tanpa Foto')->assertSee('aspect-ratio: 1.5', false);
     }
 
     public function test_home_is_only_the_project_list_without_a_headline_or_intro(): void
@@ -98,7 +98,7 @@ class HomeProjectFramesTest extends TestCase
         Settings::setMany(['tagline' => 'Rumah Tropis, dirancang dan dibangun', 'company_description' => 'Studio desain tropis.']);
         $this->project('Rumah Tropis');
 
-        $html = $this->get('/')->assertOk()->assertDontSee('aria-label="Introduction"', false)->getContent();
+        $html = $this->get('/projects')->assertOk()->assertDontSee('aria-label="Introduction"', false)->getContent();
 
         $this->assertStringContainsString('<h1 class="sr-only">', $html);
         $this->assertStringNotContainsString('Rumah Tropis, dirancang dan dibangun</h1>', $html);

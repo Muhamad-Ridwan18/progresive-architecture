@@ -14,7 +14,7 @@ class SeoController extends Controller
     public function sitemap(): Response
     {
         $urls = collect([
-            ['loc' => route('home'), 'lastmod' => Project::query()->live()->max('updated_at')],
+            ['loc' => route('projects.index'), 'lastmod' => Project::query()->live()->max('updated_at')],
             ['loc' => route('news'), 'lastmod' => Article::query()->live()->max('updated_at')],
             ['loc' => route('careers'), 'lastmod' => null],
             ['loc' => route('contact'), 'lastmod' => null],
@@ -24,7 +24,7 @@ class SeoController extends Controller
         $about = AboutPage::query()->find(1);
 
         if ($about?->publishedContent() !== null) {
-            $urls->push(['loc' => route('about'), 'lastmod' => $about->updated_at]);
+            $urls->push(['loc' => route('home'), 'lastmod' => $about->updated_at]);
         }
 
         Project::query()->live()->inSiteOrder()->get(['slug', 'updated_at'])

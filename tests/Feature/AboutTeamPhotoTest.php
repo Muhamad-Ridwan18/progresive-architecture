@@ -124,7 +124,7 @@ class AboutTeamPhotoTest extends TestCase
         $this->upload($page, 'siti00000001');
 
         app(PublishAbout::class)->handle($page->refresh());
-        $published = $this->get('/about')->assertOk();
+        $published = $this->get('/')->assertOk();
         $published->assertSee('Siti Rahma')->assertSee('srcset', false);
 
         // Foto baru di draft tidak tampil sebelum dipublikasikan.
@@ -148,7 +148,7 @@ class AboutTeamPhotoTest extends TestCase
         $page->refresh();
         $this->upload($page, 'siti00000001');
 
-        $this->get('/about')->assertOk()->assertSee('Siti Rahma')->assertDontSee('srcset', false);
+        $this->get('/')->assertOk()->assertSee('Siti Rahma')->assertDontSee('srcset', false);
     }
 
     public function test_preview_shows_draft_photos_to_admins(): void

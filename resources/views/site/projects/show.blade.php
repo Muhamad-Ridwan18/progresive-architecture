@@ -17,7 +17,7 @@
     @endif
 
     <article class="container-page pt-8 md:pt-8">
-        <a href="{{ route('home') }}" data-enter style="--i: 0" class="label inline-flex min-h-11 items-center text-ink-muted hover:text-ink">&larr; Project / {{ $project->name }}</a>
+        <a href="{{ route('projects.index') }}" data-enter style="--i: 0" class="label inline-flex min-h-11 items-center text-ink-muted hover:text-ink">&larr; Project / {{ $project->name }}</a>
 
         {{-- Judul besar berhuruf kapital dan narasi di kiri, lembar data di kanan (mockup). --}}
         <header class="mt-8 grid gap-10 md:grid-cols-12 md:items-start md:gap-x-6">

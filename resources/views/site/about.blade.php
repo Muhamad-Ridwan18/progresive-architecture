@@ -151,7 +151,7 @@
     @endif
 
     @if ($members->isNotEmpty())
-        @include('site._team', ['members' => $members, 'selectedId' => $selected['id'] ?? null, 'photos' => $photos, 'teamUrl' => $preview ? route('about.preview') : route('about'), 'gap' => $gap])
+        @include('site._team', ['members' => $members, 'selectedId' => $selected['id'] ?? null, 'photos' => $photos, 'teamUrl' => $preview ? route('about.preview') : route('home'), 'gap' => $gap])
     @endif
 
     <div class="pb-8"></div>

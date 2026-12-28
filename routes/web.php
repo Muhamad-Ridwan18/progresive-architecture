@@ -10,13 +10,16 @@ use App\Http\Controllers\Site\SearchController;
 use App\Http\Controllers\Site\SeoController;
 use Illuminate\Support\Facades\Route;
 
-// Homepage = daftar proyek (SRS 3.2). Kategori dipilih lewat ?category=slug agar fallback tanpa JavaScript
-// tetap bekerja. Pola URL kategori belum diputuskan (SRS Bagian 15 butir 1).
-Route::get('/', [ProjectController::class, 'index'])->name('home');
+// Homepage = halaman About. Alamat lama /about dialihkan permanen ke sana (query ikut, mis. ?member=).
+Route::get('/', [AboutController::class, 'show'])->name('home');
+Route::get('/about', [AboutController::class, 'legacy'])->name('about');
+
+// Daftar proyek (SRS 3.2). Kategori dipilih lewat ?category=slug agar fallback tanpa JavaScript tetap bekerja.
+// Pola URL kategori belum diputuskan (SRS Bagian 15 butir 1).
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
 Route::get('/preview/projects/{project}', [ProjectController::class, 'preview'])->name('projects.preview');
 
-Route::get('/about', [AboutController::class, 'show'])->name('about');
 Route::get('/team', [AboutController::class, 'team'])->name('team');
 Route::get('/preview/about', [AboutController::class, 'preview'])->name('about.preview');
 

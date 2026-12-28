@@ -144,7 +144,7 @@ class SearchAndDashboardTest extends TestCase
     public function test_search_page_is_not_indexed_and_the_search_link_is_in_the_navbar(): void
     {
         $this->get('/search?q=kampus')->assertHeader('X-Robots-Tag', 'noindex, follow');
-        $this->get('/')->assertSee('id="search-toggle"', false)->assertSee('id="search-overlay"', false);
+        $this->get('/projects')->assertSee('id="search-toggle"', false)->assertSee('id="search-overlay"', false);
     }
 
     public function test_search_is_a_small_dropdown_panel_with_compact_live_results(): void
@@ -152,7 +152,7 @@ class SearchAndDashboardTest extends TestCase
         $this->liveProject('Kampus Terpadu');
 
         // Panel kecil di kanan atas (bukan layar penuh): tidak ada kelas inset-0 pada panel, dan hasil live ringkas.
-        $this->get('/')->assertOk()
+        $this->get('/projects')->assertOk()
             ->assertDontSee('Global Search')
             ->assertSee('w-[min(28rem', false);
 

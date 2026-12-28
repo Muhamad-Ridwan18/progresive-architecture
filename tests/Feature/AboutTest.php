@@ -219,7 +219,7 @@ class AboutTest extends TestCase
 
     public function test_unpublished_page_shows_a_placeholder_and_does_not_write_to_the_database(): void
     {
-        $this->get('/about')->assertOk()->assertSee('sedang disiapkan')->assertSee('noindex', false);
+        $this->get('/')->assertOk()->assertSee('sedang disiapkan')->assertSee('noindex', false);
 
         $this->assertSame(0, AboutPage::count(), 'Kunjungan publik tidak boleh membuat baris.');
     }
@@ -228,7 +228,7 @@ class AboutTest extends TestCase
     {
         $this->published();
 
-        $this->get('/about')
+        $this->get('/')
             ->assertOk()
             ->assertSee('<title>About', false)
             ->assertSee('Membangun dengan tanggung jawab')
@@ -245,7 +245,7 @@ class AboutTest extends TestCase
             ->assertDontSee('noindex', false);
 
         // Tim punya halaman sendiri (mockup), bukan bagian halaman About.
-        $this->get('/about')->assertOk()->assertSee('Siti Rahma')->assertSee('Direktur');
+        $this->get('/')->assertOk()->assertSee('Siti Rahma')->assertSee('Direktur');
     }
 
     public function test_empty_sections_are_hidden_and_our_team_is_optional(): void
@@ -258,7 +258,7 @@ class AboutTest extends TestCase
             'team' => [],
         ]);
 
-        $html = $this->get('/about')->assertOk()->getContent();
+        $html = $this->get('/')->assertOk()->getContent();
 
         foreach (['History', 'Vision &amp; Mission', 'Values', 'Our Team', 'Company statistics'] as $hidden) {
             $this->assertStringNotContainsString($hidden, $html, "Bagian kosong '{$hidden}' tidak boleh tampil.");
@@ -270,7 +270,7 @@ class AboutTest extends TestCase
     {
         $this->published(['overview' => ['heading' => '<script>alert(1)</script>', 'body' => '<img src=x onerror=alert(1)>']]);
 
-        $this->get('/about')
+        $this->get('/')
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertDontSee('<img src=x', false)
             ->assertSee('&lt;script&gt;', false);
@@ -281,7 +281,7 @@ class AboutTest extends TestCase
         $p = $this->published();
         $this->save($p, $this->content(['overview' => ['heading' => 'JUDUL-DRAFT-RAHASIA']]));
 
-        $this->get('/about')->assertSee('Membangun dengan tanggung jawab')->assertDontSee('JUDUL-DRAFT-RAHASIA');
+        $this->get('/')->assertSee('Membangun dengan tanggung jawab')->assertDontSee('JUDUL-DRAFT-RAHASIA');
     }
 
     public function test_preview_is_admin_only_noindex_and_shows_the_draft(): void

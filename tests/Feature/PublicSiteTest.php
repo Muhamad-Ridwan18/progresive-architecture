@@ -89,7 +89,7 @@ class PublicSiteTest extends TestCase
         $draft = app(CreateProject::class)->handle(['name' => 'Secret Draft', 'category_id' => $this->commercial->id]);
         $archived = app(ArchiveProject::class)->archive($this->published('Hidden Archived'));
 
-        $this->get('/')
+        $this->get('/projects')
             ->assertOk()
             ->assertSee('Live One')
             ->assertDontSee('Secret Draft')
@@ -104,7 +104,7 @@ class PublicSiteTest extends TestCase
         $p = $this->published('Public Name', null, ['location' => 'Jakarta']);
         app(SaveProjectDraft::class)->handle($p->fresh(), ['name' => 'Draft Only Name', 'location' => 'Rahasia'], $p->fresh()->draft_version);
 
-        $this->get('/')->assertSee('Public Name')->assertDontSee('Draft Only Name');
+        $this->get('/projects')->assertSee('Public Name')->assertDontSee('Draft Only Name');
         $this->get('/projects/'.$p->slug)
             ->assertOk()
             ->assertSee('Public Name')
@@ -115,7 +115,7 @@ class PublicSiteTest extends TestCase
 
     public function test_empty_state(): void
     {
-        $this->get('/')->assertOk()->assertSee('Belum ada proyek');
+        $this->get('/projects')->assertOk()->assertSee('Belum ada proyek');
     }
 
     // ---------------------------------------------------------------- kategori
@@ -126,7 +126,7 @@ class PublicSiteTest extends TestCase
         // Residential hanya punya draft, jadi tidak boleh tampil.
         app(CreateProject::class)->handle(['name' => 'Only Draft', 'category_id' => $this->residential->id]);
 
-        $response = $this->get('/')->assertOk();
+        $response = $this->get('/projects')->assertOk();
 
         $response->assertSee('Commercial')->assertDontSee('Residential');
         $this->assertStringNotContainsString('All Projects', $response->getContent());
@@ -139,7 +139,7 @@ class PublicSiteTest extends TestCase
         $this->residential->update(['sort_order' => 0]);
         $this->commercial->update(['sort_order' => 5]);
 
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/projects')->getContent();
 
         $this->assertLessThan(strpos($html, 'data-category="commercial"'), strpos($html, 'data-category="residential"'));
     }
@@ -149,12 +149,12 @@ class PublicSiteTest extends TestCase
         $this->published('Office Tower', $this->commercial);
         $this->published('Family Home', $this->residential);
 
-        $this->get('/?category=residential')
+        $this->get('/projects?category=residential')
             ->assertSee('Family Home')
             ->assertDontSee('Office Tower');
 
         // Slug tidak dikenal diabaikan (menampilkan semua), bukan error.
-        $this->get('/?category=tidak-ada')->assertOk()->assertSee('Office Tower')->assertSee('Family Home');
+        $this->get('/projects?category=tidak-ada')->assertOk()->assertSee('Office Tower')->assertSee('Family Home');
     }
 
     // ---------------------------------------------------------------- pagination / infinite scroll
@@ -163,7 +163,7 @@ class PublicSiteTest extends TestCase
     {
         $this->many(20);
 
-        $response = $this->get('/')->assertOk();
+        $response = $this->get('/projects')->assertOk();
 
         $this->assertSame(8, substr_count($response->getContent(), '<article'));
         $response->assertSee('data-sentinel', false)->assertSee('page=2', false);
@@ -173,7 +173,7 @@ class PublicSiteTest extends TestCase
     {
         $this->many(20);
 
-        $page2 = $this->get('/?page=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $page2 = $this->get('/projects?page=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
         $this->assertSame(8, substr_count($page2->getContent(), '<article'));
         $this->assertStringNotContainsString('<html', $page2->getContent(), 'Fragmen tidak boleh memuat layout.');
@@ -183,7 +183,7 @@ class PublicSiteTest extends TestCase
     {
         $this->many(20);
 
-        $last = $this->get('/?page=3', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $last = $this->get('/projects?page=3', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
         $this->assertSame(4, substr_count($last->getContent(), '<article'));
         $this->assertStringNotContainsString('data-sentinel', $last->getContent());
@@ -193,8 +193,8 @@ class PublicSiteTest extends TestCase
     {
         $this->many(12);
 
-        $p1 = $this->get('/')->getContent();
-        $p2 = $this->get('/?page=2')->getContent();
+        $p1 = $this->get('/projects')->getContent();
+        $p2 = $this->get('/projects?page=2')->getContent();
 
         $this->assertStringContainsString('Project 12', $p1);
         $this->assertStringNotContainsString('Project 12', $p2);
@@ -205,7 +205,7 @@ class PublicSiteTest extends TestCase
     {
         $this->many(20);
 
-        $restored = $this->get('/?upto=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        $restored = $this->get('/projects?upto=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
         $this->assertSame(16, substr_count($restored->getContent(), '<article'));
         $restored->assertSee('page=3', false);
@@ -215,8 +215,8 @@ class PublicSiteTest extends TestCase
     {
         $this->many(12);
 
-        $this->get('/')->assertSee('pagination-fallback', false)->assertSee('Older', false);
-        $this->get('/?page=2')->assertSee('Newer', false);
+        $this->get('/projects')->assertSee('pagination-fallback', false)->assertSee('Older', false);
+        $this->get('/projects?page=2')->assertSee('Newer', false);
     }
 
     // ---------------------------------------------------------------- detail
@@ -269,7 +269,7 @@ class PublicSiteTest extends TestCase
         // Simulasikan gambar yang kemudian bermasalah.
         $file->forceFill(['status' => MediaStatus::Failed, 'variants' => null])->save();
 
-        $this->get('/')->assertOk()->assertSee('Image Pending');
+        $this->get('/projects')->assertOk()->assertSee('Image Pending');
         $this->get('/projects/'.$p->slug)->assertOk();
     }
 
@@ -279,7 +279,7 @@ class PublicSiteTest extends TestCase
         app(AttachMedia::class)->handle($this->media(5, 1600, 1000), $p->fresh(), 'cover', ['focal' => ['x' => 20, 'y' => 70]]);
         app(PublishProject::class)->handle($p->fresh());
 
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/projects')->getContent();
 
         $this->assertStringContainsString('srcset="', $html);
         $this->assertStringContainsString('width="1600"', $html);
@@ -336,7 +336,7 @@ class PublicSiteTest extends TestCase
             'social_instagram' => 'https://instagram.com/acme',
         ]);
 
-        $this->get('/')
+        $this->get('/projects')
             ->assertSee('Acme Contractors')
             ->assertSee('Building well since 1990')
             ->assertSee('hello@acme.test')
@@ -348,7 +348,7 @@ class PublicSiteTest extends TestCase
     {
         $loginUrl = route('filament.admin.auth.login');
 
-        foreach (['/', '/contact', '/about'] as $url) {
+        foreach (['/', '/projects', '/contact'] as $url) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee('Staff login')
@@ -368,7 +368,7 @@ class PublicSiteTest extends TestCase
             'social_other' => [['platform' => 'TikTok', 'url' => 'https://tiktok.com/@acme'], ['platform' => 'Blog', 'url' => 'https://blog.acme.test']],
         ]);
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/projects')->assertOk()->getContent();
 
         // Menu dan footer masing-masing memuat empat ikon; semuanya bertanda aria-label dan berisi logo SVG.
         $this->assertSame(8, substr_count($html, 'target="_blank"'));
@@ -383,7 +383,7 @@ class PublicSiteTest extends TestCase
 
     public function test_every_public_page_has_the_floating_back_to_top_button(): void
     {
-        foreach (['/', '/about', '/team', '/news', '/careers', '/contact', '/search'] as $path) {
+        foreach (['/', '/projects', '/team', '/news', '/careers', '/contact', '/search'] as $path) {
             $response = $this->get($path);
 
             if ($response->isRedirection()) {
@@ -396,7 +396,7 @@ class PublicSiteTest extends TestCase
 
     public function test_menu_button_is_a_three_line_hamburger(): void
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/projects')->assertOk()->getContent();
         $button = substr($html, strpos($html, 'id="menu-toggle"'), 700);
 
         $this->assertSame(3, substr_count($button, 'block h-0.5 bg-ink'));
@@ -406,7 +406,7 @@ class PublicSiteTest extends TestCase
     {
         $project = $this->published('Rumah Langsung');
 
-        $this->get('/')->assertOk()
+        $this->get('/projects')->assertOk()
             ->assertSee('href="'.route('projects.show', $project->slug).'" data-project-link', false)
             ->assertDontSee('data-panel', false);
 
@@ -597,7 +597,7 @@ class PublicSiteTest extends TestCase
 
     public function test_footer_always_credits_webyouneed(): void
     {
-        $this->get('/')->assertOk()->assertSee('Design by Webyouneed');
+        $this->get('/projects')->assertOk()->assertSee('Design by Webyouneed');
         $this->get('/contact')->assertOk()->assertSee('Design by Webyouneed');
     }
 
@@ -606,10 +606,10 @@ class PublicSiteTest extends TestCase
         Settings::setMany(['site_name' => 'Acme Studio', 'company_description' => 'Studio desain <b>tropis</b> di Bandung.']);
         $this->published('Rumah Satu', null, ['description' => 'Rumah dua lantai dengan taman belakang.']);
 
-        $home = $this->get('/')->assertOk()
+        $home = $this->get('/projects')->assertOk()
             ->assertSee('<title>Acme Studio — Commercial</title>', false)
             ->assertSee('<meta name="description" content="Studio desain tropis di Bandung.">', false)
-            ->assertSee('<link rel="canonical" href="'.url('/').'">', false)
+            ->assertSee('<link rel="canonical" href="'.url('/projects').'">', false)
             ->assertSee('twitter:card', false)
             ->assertSee('application/ld+json', false)
             ->getContent();
@@ -627,7 +627,7 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('application/ld+json', false);
 
         Settings::setMany(['company_description' => str_repeat('Kalimat panjang. ', 40)]);
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/projects')->getContent();
         preg_match('/<meta name="description" content="([^"]*)"/', $html, $m);
 
         $this->assertLessThanOrEqual(160, mb_strlen(html_entity_decode($m[1])));
@@ -651,13 +651,13 @@ class PublicSiteTest extends TestCase
 
     public function test_no_social_icons_are_rendered_without_social_settings(): void
     {
-        $this->get('/')->assertOk()->assertDontSee('aria-label="Social media"', false);
+        $this->get('/projects')->assertOk()->assertDontSee('aria-label="Social media"', false);
     }
 
     public function test_menu_links_resolve_and_placeholder_pages_are_not_indexed(): void
     {
         // Halaman yang belum dibangun berupa penanda dan tidak boleh diindeks.
-        foreach (['/about'] as $url) {
+        foreach (['/'] as $url) {
             $this->get($url)->assertOk()->assertSee('noindex', false);
         }
 

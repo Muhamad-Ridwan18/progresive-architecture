@@ -28,8 +28,8 @@
     // Menu mengikuti company profile: Home, About, News, Contact (Team ada di dalam About). Careers berada di bawah News
     // (tab pada halaman News), tetapi tetap dapat dibuka langsung di /careers.
     $menu = [
-        ['Home', route('home'), request()->routeIs('home', 'projects.*')],
-        ['About', route('about'), request()->routeIs('about')],
+        ['Projects', route('projects.index'), request()->routeIs('projects.*')],
+        ['About', route('home'), request()->routeIs('home')],
         ['News', route('news'), request()->routeIs('news', 'news.*', 'careers', 'careers.*')],
         ['Contact', route('contact'), request()->routeIs('contact')],
     ];
@@ -106,12 +106,12 @@
             </a>
 
             @if ($site['categories']->isNotEmpty())
-                @php $activeCategory = request()->routeIs('home') ? request()->query('category') : null; @endphp
-                <nav id="category-bar" aria-label="Project categories" data-home="{{ route('home') }}"
+                @php $activeCategory = request()->routeIs('projects.index') ? request()->query('category') : null; @endphp
+                <nav id="category-bar" aria-label="Project categories" data-home="{{ route('projects.index') }}"
                      class="category-bar order-3 -mx-6 w-[calc(100%+3rem)] border-t border-line px-6 md:absolute md:left-1/2 md:top-0 md:order-none md:mx-0 md:w-auto md:-translate-x-1/2 md:border-0 md:px-0 md:[&>a]:h-16">
                     @foreach ($site['categories'] as $category)
                         @php $isActive = $activeCategory === $category->slug; @endphp
-                        <a href="{{ $isActive ? route('home') : route('home', ['category' => $category->slug]) }}"
+                        <a href="{{ $isActive ? route('projects.index') : route('projects.index', ['category' => $category->slug]) }}"
                            data-category="{{ $category->slug }}" class="label"
                            @if ($isActive) aria-current="true" @endif>{{ $category->name }}</a>
                     @endforeach
