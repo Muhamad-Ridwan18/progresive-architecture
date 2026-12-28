@@ -69,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('site', [
                 'name' => $s['site_name'] ?? config('app.name'),
                 'tagline' => $s['tagline'] ?? null,
+                'home_intro' => $s['home_intro'] ?? null,
                 'logo' => $public($s['logo'] ?? null),
                 'favicon' => $public($s['favicon'] ?? null),
                 'company_name' => $s['company_name'] ?? null,

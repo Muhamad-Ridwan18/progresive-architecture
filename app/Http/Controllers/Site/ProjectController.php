@@ -10,11 +10,15 @@ use App\Support\GridPattern;
 use App\Support\PublicProject;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 
 class ProjectController extends Controller
 {
     /** Batas halaman yang dapat dimuat sekaligus saat memulihkan posisi scroll. */
     private const MAX_RESTORE_PAGES = 10;
+
+    /** Jumlah slide maksimal di carousel Home. */
+    private const MAX_SLIDES = 8;
 
     /**
      * Daftar proyek (SRS 3.2). Mendukung tiga bentuk permintaan dengan satu logika:
@@ -71,9 +75,31 @@ class ProjectController extends Controller
             return response()->view('site.projects._items', $data)->header('Vary', 'X-Requested-With');
         }
 
+        // Carousel hanya di Home polos (halaman pertama, tanpa filter kategori).
+        $slides = $active === null && $page === 1 && $upto === 0 ? $this->homeSlides() : collect();
+
         return response()
-            ->view('site.projects.index', $data + ['categories' => $categories, 'active' => $active])
+            ->view('site.projects.index', $data + ['categories' => $categories, 'active' => $active, 'slides' => $slides])
             ->header('Vary', 'X-Requested-With');
+    }
+
+    /**
+     * Proyek untuk carousel Home: yang ditandai `show_on_home`, tayang, dan punya cover siap tampil.
+     *
+     * @return Collection<int, PublicProject>
+     */
+    private function homeSlides(): Collection
+    {
+        return Project::query()
+            ->live()
+            ->where('show_on_home', true)
+            ->with(['category', 'publishedCoverUsage.file'])
+            ->inSiteOrder()
+            ->limit(self::MAX_SLIDES)
+            ->get()
+            ->map(fn (Project $project) => PublicProject::published($project))
+            ->filter(fn (PublicProject $project): bool => $project->cover?->file->isReady() === true)
+            ->values();
     }
 
     /** Detail proyek (SRS 3.3). Hanya versi published; draft dan Archived tidak ditemukan. */
