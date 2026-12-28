@@ -169,7 +169,7 @@ class PublicSiteTest extends TestCase
         $response->assertSee('data-sentinel', false)->assertSee('page=2', false);
     }
 
-    public function test_ajax_returns_a_bare_fragment_and_the_pattern_continues_across_pages(): void
+    public function test_ajax_returns_a_bare_fragment_and_each_page_is_a_batch_of_full_frames(): void
     {
         $this->many(20);
 
@@ -177,8 +177,8 @@ class PublicSiteTest extends TestCase
 
         $this->assertSame(8, substr_count($page2->getContent(), 'data-project-link'));
         $this->assertStringNotContainsString('<html', $page2->getContent(), 'Fragmen tidak boleh memuat layout.');
-        // Listing dua kolom sama besar (mockup): setiap item memakai setengah lebar.
-        $this->assertSame(8, substr_count($page2->getContent(), 'md:col-span-6'));
+        // Setiap proyek satu bingkai penuh lebar dengan carousel sendiri.
+        $this->assertSame(8, substr_count($page2->getContent(), 'data-carousel-track'));
     }
 
     public function test_pagination_stops_when_everything_is_shown(): void

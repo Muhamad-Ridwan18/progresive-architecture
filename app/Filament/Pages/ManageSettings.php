@@ -64,7 +64,7 @@ class ManageSettings extends Page
                         TextInput::make('tagline')->label('Tagline')->maxLength(200),
                         Textarea::make('home_intro')
                             ->label('Home intro')
-                            ->helperText('Deskripsi singkat di bawah carousel halaman Home. Paragraf dipisahkan baris kosong.')
+                            ->helperText('Deskripsi singkat di bagian atas halaman Home. Bila kosong, dipakai paragraf pertama deskripsi perusahaan. Paragraf dipisahkan baris kosong.')
                             ->rows(4)
                             ->maxLength(600),
                         FileUpload::make('logo')

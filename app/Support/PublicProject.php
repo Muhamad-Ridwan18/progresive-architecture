@@ -143,6 +143,25 @@ final class PublicProject
         return $allPortrait ? '4 / 5' : '3 / 2';
     }
 
+    /** Jumlah foto maksimal di carousel Home satu proyek. */
+    public const CAROUSEL_LIMIT = 6;
+
+    /**
+     * Foto untuk carousel Home: cover dulu, lalu foto galeri berurutan. Foto yang sama (cover yang juga ada di
+     * galeri) tampil sekali.
+     *
+     * @return Collection<int, MediaUsage>
+     */
+    public function carouselPhotos(): Collection
+    {
+        return collect([$this->cover])
+            ->filter()
+            ->merge($this->gallery)
+            ->unique('media_file_id')
+            ->take(self::CAROUSEL_LIMIT)
+            ->values();
+    }
+
     /** Peta hanya tampil bila kedua koordinat terisi. */
     public function hasMap(): bool
     {

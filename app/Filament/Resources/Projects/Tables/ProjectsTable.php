@@ -11,7 +11,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -35,9 +34,6 @@ class ProjectsTable
                 TextColumn::make('category.name')->label('Category'),
                 TextColumn::make('year')->label('Year')->placeholder('—'),
                 TextColumn::make('status')->badge(),
-                ToggleColumn::make('show_on_home')
-                    ->label('Home carousel')
-                    ->tooltip('Tampilkan cover proyek ini di carousel halaman Home (hanya bila proyek sudah tayang dan punya cover).'),
                 TextColumn::make('updated_at')->label('Updated')->since()->sortable(),
             ])
             ->defaultSort('updated_at', 'desc')

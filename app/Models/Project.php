@@ -31,7 +31,6 @@ class Project extends Model
     protected $attributes = [
         'draft_version' => 1,
         'status' => 'draft',
-        'show_on_home' => false,
     ];
 
     protected function casts(): array
@@ -41,7 +40,6 @@ class Project extends Model
             'draft_data' => 'array',
             'draft_version' => 'integer',
             'published_at' => 'datetime',
-            'show_on_home' => 'boolean',
             'year' => 'integer',
             'land_area' => 'float',
             'building_area' => 'float',

@@ -1,28 +1,55 @@
 {{--
-    Item daftar proyek. Dipakai halaman penuh dan sebagai fragmen untuk infinite scroll (permintaan AJAX).
-    Pola tata letak ditentukan dari posisi item secara keseluruhan ($offset + $i), sehingga tetap
-    berkesinambungan antar batch.
+    Item daftar proyek, masing-masing satu bingkai penuh lebar berisi carousel foto proyek itu (cover + galeri).
+    Dipakai halaman penuh dan sebagai fragmen untuk infinite scroll (permintaan AJAX).
 --}}
-@use('App\Support\GridPattern')
-
 @forelse ($items as $i => $p)
-    @php $pattern = GridPattern::project($offset + $i); @endphp
+    @php $slides = $p->carouselPhotos(); @endphp
 
-    <article @if (($offset + $i) >= 2) data-reveal @endif style="--d: {{ ($offset + $i) % 2 }}" class="col-span-1 {{ $pattern['col'] }} {{ $pattern['offset'] }}">
-        <a href="{{ $p->url() }}" data-project-link class="group block">
-            <div data-cover class="{{ $pattern['ratio'] }} overflow-hidden bg-bg-soft">
-                @if ($p->cover)
-                    <x-responsive-image
-                        :usage="$p->cover"
-                        :alt="$p->name"
-                        :sizes="$pattern['sizes']"
-                        cover
-                        :eager="($offset + $i) < 2"
-                        class="transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
-                    />
+    <article @if (($offset + $i) >= 1) data-reveal @endif style="--d: 0">
+        <div data-carousel class="group relative">
+            <div data-carousel-track class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                @foreach ($slides as $n => $photo)
+                    <div class="aspect-[4/3] max-h-[85svh] w-full shrink-0 basis-full snap-center overflow-hidden bg-bg-soft md:aspect-[2/1]">
+                        <a href="{{ $p->url() }}" data-project-link tabindex="-1" class="block h-full w-full">
+                            {{-- Foto pertama dipakai transisi cover ke halaman detail (js/interactions.js). --}}
+                            <div @if ($n === 0) data-cover @endif class="h-full w-full">
+                            <x-responsive-image
+                                :usage="$photo"
+                                :alt="$photo->alt_text ?: $p->name"
+                                sizes="100vw"
+                                cover
+                                :eager="($offset + $i) === 0 && $n === 0"
+                            />
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+                @if ($slides->isEmpty())
+                    <div data-cover class="aspect-[4/3] max-h-[85svh] w-full shrink-0 basis-full bg-bg-soft md:aspect-[2/1]"></div>
                 @endif
             </div>
-            <h2 class="mt-3 text-small font-medium uppercase tracking-[0.08em]">{{ $p->name }}</h2>
+
+            @if ($slides->count() > 1)
+                {{-- Kontrol hanya muncul saat JavaScript aktif; tanpa itu foto tetap dapat digeser. --}}
+                <button type="button" data-carousel-prev aria-label="Previous photo"
+                        class="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center bg-white/85 text-ink hover:bg-white [.js_&]:flex md:left-6">
+                    <span aria-hidden="true">&larr;</span>
+                </button>
+                <button type="button" data-carousel-next aria-label="Next photo"
+                        class="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center bg-white/85 text-ink hover:bg-white [.js_&]:flex md:right-6">
+                    <span aria-hidden="true">&rarr;</span>
+                </button>
+                <div class="absolute bottom-3 right-4 hidden gap-2 [.js_&]:flex md:bottom-5 md:right-8">
+                    @foreach ($slides as $n => $photo)
+                        <button type="button" data-carousel-dot aria-label="Go to photo {{ $n + 1 }}" aria-current="{{ $n === 0 ? 'true' : 'false' }}"
+                                class="size-2 bg-white/50 aria-[current=true]:bg-white"></button>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        <a href="{{ $p->url() }}" data-project-link class="container-page block pt-3">
+            <h2 class="text-small font-medium uppercase tracking-[0.08em]">{{ $p->name }}</h2>
             <p class="mt-1 text-label uppercase tracking-[0.08em] text-ink-muted">
                 @if ($p->year){{ $p->year }}@endif{{ $p->location ? ' – '.$p->location : '' }}
             </p>
@@ -30,10 +57,10 @@
     </article>
 @empty
     @if ($offset === 0)
-        <p class="col-span-1 py-24 text-ink-muted md:col-span-12">Belum ada proyek yang dipublikasikan.</p>
+        <p class="container-page py-24 text-ink-muted">Belum ada proyek yang dipublikasikan.</p>
     @endif
 @endforelse
 
 @if ($nextUrl)
-    <div data-sentinel data-next="{{ $nextUrl }}" data-next-count="{{ $nextCount }}" class="col-span-1 h-px md:col-span-12" aria-hidden="true"></div>
+    <div data-sentinel data-next="{{ $nextUrl }}" data-next-count="{{ $nextCount }}" class="h-px" aria-hidden="true"></div>
 @endif
