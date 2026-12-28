@@ -68,20 +68,24 @@ class RecruitmentTest extends TestCase
 
     // ---- Halaman publik -------------------------------------------------------------------
 
-    public function test_careers_lists_published_and_closed_vacancies_but_never_drafts(): void
+    public function test_careers_lists_only_open_vacancies_never_closed_expired_or_draft_ones(): void
     {
         $this->vacancy(['title' => 'Site Engineer']);
         $this->vacancy(['title' => 'Staf HSE'])->update(['status' => 'closed']);
         $this->vacancy(['title' => 'Rahasia Draft'])->update(['status' => 'draft']);
+        $this->vacancy(['title' => 'Lewat Deadline', 'deadline' => today()->subDay()]);
+        $this->vacancy(['title' => 'Deadline Hari Ini', 'deadline' => today()]);
 
         $this->get('/careers')
             ->assertOk()
             ->assertSee('Site Engineer')
-            ->assertSee('Staf HSE')
+            ->assertSee('Deadline Hari Ini')
+            ->assertDontSee('Staf HSE')
+            ->assertDontSee('Lewat Deadline')
             ->assertDontSee('Rahasia Draft');
     }
 
-    public function test_careers_filters_by_category_and_open_status(): void
+    public function test_careers_filters_by_category(): void
     {
         $engineering = JobCategory::factory()->create(['name' => 'Engineering']);
         $this->vacancy(['title' => 'Site Engineer', 'job_category_id' => $engineering->id]);
@@ -90,15 +94,8 @@ class RecruitmentTest extends TestCase
 
         $this->get('/careers?category='.$engineering->slug)
             ->assertSee('Site Engineer')
-            ->assertDontSee('Arsitek Junior');
-
-        $this->get('/careers?status=open')
-            ->assertSee('Site Engineer')
+            ->assertDontSee('Arsitek Junior')
             ->assertDontSee('Drafter Lama');
-
-        $this->get('/careers?status=closed')
-            ->assertSee('Drafter Lama')
-            ->assertDontSee('Site Engineer');
     }
 
     public function test_draft_vacancy_detail_is_not_found(): void

@@ -34,12 +34,11 @@
 
                 @if ($vacancies->isEmpty())
                     <p class="py-12 text-ink-muted">
-                        {{ $activeCategory || $activeStatus ? 'Tidak ada lowongan yang cocok dengan filter ini.' : 'Belum ada lowongan terbuka saat ini.' }}
+                        {{ $activeCategory ? 'Tidak ada lowongan yang cocok dengan filter ini.' : 'Belum ada lowongan terbuka saat ini.' }}
                     </p>
                 @else
                     <ul>
                         @foreach ($vacancies as $vacancy)
-                            @php $open = $vacancy->isOpen(); @endphp
                             <li class="border-b border-line">
                                 <a href="{{ route('careers.show', $vacancy) }}"
                                    class="grid min-h-11 grid-cols-[1fr_auto] items-center gap-4 py-6 transition-colors duration-150 hover:bg-bg-soft md:px-2">
@@ -49,7 +48,7 @@
                                             {{ collect([$vacancy->location, $vacancy->employment_type, $vacancy->deadline ? 'Deadline '.$vacancy->deadline->translatedFormat('d M Y') : null])->filter()->implode(' · ') }}
                                         </span>
                                     </span>
-                                    <span class="label {{ $open ? '' : 'text-ink-muted' }}">{{ $open ? 'Apply →' : 'Closed' }}</span>
+                                    <span class="label">Apply →</span>
                                 </a>
                             </li>
                         @endforeach

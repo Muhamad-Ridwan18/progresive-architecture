@@ -98,6 +98,14 @@ class JobVacancy extends Model
         return $query->whereIn('status', [JobStatus::Published->value, JobStatus::Closed->value]);
     }
 
+    /** Lowongan yang sedang dibuka: published dan belum melewati deadline. Hanya ini yang didaftar di halaman Careers. */
+    public function scopeOpen(Builder $query): Builder
+    {
+        return $query
+            ->where('status', JobStatus::Published->value)
+            ->where(fn (Builder $q) => $q->whereNull('deadline')->orWhere('deadline', '>=', today()));
+    }
+
     /** Dapat menerima lamaran: published dan belum melewati deadline (SRS FR-FE-086). */
     public function isOpen(): bool
     {

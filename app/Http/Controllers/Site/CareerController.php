@@ -20,35 +20,30 @@ use Illuminate\View\View;
  */
 class CareerController extends Controller
 {
-    /** Filter lewat query string (`?category=slug&status=open|closed`) agar bekerja tanpa JavaScript. */
+    /**
+     * Hanya lowongan yang sedang dibuka yang didaftar; yang sudah Closed atau lewat deadline tidak ditampilkan.
+     * Filter kategori lewat query string (`?category=slug`) agar bekerja tanpa JavaScript.
+     */
     public function index(Request $request): View
     {
-        $status = in_array($request->query('status'), ['open', 'closed'], true) ? $request->query('status') : null;
         $categorySlug = $request->query('category');
 
         $categories = JobCategory::query()
-            ->whereHas('vacancies', fn ($q) => $q->visibleToPublic())
+            ->whereHas('vacancies', fn ($q) => $q->open())
             ->orderBy('sort_order')
             ->get();
 
         $vacancies = JobVacancy::query()
-            ->visibleToPublic()
+            ->open()
             ->with('category')
             ->when($categorySlug, fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $categorySlug)))
             ->latest('published_at')
-            ->get()
-            ->when($status !== null, fn ($list) => $list->filter(
-                fn (JobVacancy $vacancy): bool => $vacancy->isOpen() === ($status === 'open'),
-            ))
-            // Lowongan terbuka di atas, yang sudah tutup di bawah.
-            ->sortBy(fn (JobVacancy $vacancy): int => $vacancy->isOpen() ? 0 : 1)
-            ->values();
+            ->get();
 
         return view('site.careers.index', [
             'vacancies' => $vacancies,
             'categories' => $categories,
             'activeCategory' => $categorySlug,
-            'activeStatus' => $status,
             // Tab News di halaman Careers (Careers berada di bawah News pada company profile).
             'newsCategories' => Category::query()->ofType(Article::categoryType())->whereHas('articles', fn ($q) => $q->live())->orderBy('sort_order')->get(),
             'intro' => Settings::get('careers_intro'),
