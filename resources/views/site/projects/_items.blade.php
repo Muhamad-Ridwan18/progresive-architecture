@@ -6,53 +6,21 @@
 
 @forelse ($items as $i => $p)
     @php
-        $slides = $p->carouselPhotos();
         $facts = $p->factList();
         $summary = $p->description ? Str::limit(trim(preg_replace('/\s+/', ' ', $p->description)), 320) : null;
+        // Bingkai mengikuti rasio asli cover; hanya foto yang sangat tinggi/pipih dibatasi agar halaman tetap rapi.
+        $file = $p->cover?->file;
+        $ratio = $file && $file->height ? round(max(1.25, min(2.2, $file->width / $file->height)), 3) : 1.5;
     @endphp
 
     <article @if (($offset + $i) >= 1) data-reveal @endif style="--d: 0">
-        <div data-carousel class="group relative">
-            <div data-carousel-track class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                @foreach ($slides as $n => $photo)
-                    <div class="aspect-[4/3] max-h-[85svh] w-full shrink-0 basis-full snap-center overflow-hidden bg-bg-soft md:aspect-[5/2]">
-                        <a href="{{ $p->url() }}" data-project-link tabindex="-1" class="block h-full w-full">
-                            {{-- Foto pertama dipakai transisi cover ke halaman detail (js/interactions.js). --}}
-                            <div @if ($n === 0) data-cover @endif class="h-full w-full">
-                            <x-responsive-image
-                                :usage="$photo"
-                                :alt="$photo->alt_text ?: $p->name"
-                                sizes="100vw"
-                                cover
-                                :eager="($offset + $i) === 0 && $n === 0"
-                            />
-                            </div>
-                        </a>
-                    </div>
-                @endforeach
-                @if ($slides->isEmpty())
-                    <div data-cover class="aspect-[4/3] max-h-[85svh] w-full shrink-0 basis-full bg-bg-soft md:aspect-[5/2]"></div>
+        <a href="{{ $p->url() }}" data-project-link class="block">
+            <div data-cover style="aspect-ratio: {{ $ratio }}" class="w-full overflow-hidden bg-bg-soft">
+                @if ($p->cover)
+                    <x-responsive-image :usage="$p->cover" :alt="$p->name" sizes="100vw" cover :eager="($offset + $i) === 0" />
                 @endif
             </div>
-
-            @if ($slides->count() > 1)
-                {{-- Kontrol hanya muncul saat JavaScript aktif; tanpa itu foto tetap dapat digeser. --}}
-                <button type="button" data-carousel-prev aria-label="Previous photo"
-                        class="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center bg-white/85 text-ink hover:bg-white [.js_&]:flex md:left-6">
-                    <span aria-hidden="true">&larr;</span>
-                </button>
-                <button type="button" data-carousel-next aria-label="Next photo"
-                        class="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center bg-white/85 text-ink hover:bg-white [.js_&]:flex md:right-6">
-                    <span aria-hidden="true">&rarr;</span>
-                </button>
-                <div class="absolute bottom-3 right-4 hidden gap-2 [.js_&]:flex md:bottom-5 md:right-8">
-                    @foreach ($slides as $n => $photo)
-                        <button type="button" data-carousel-dot aria-label="Go to photo {{ $n + 1 }}" aria-current="{{ $n === 0 ? 'true' : 'false' }}"
-                                class="size-2 bg-white/50 aria-[current=true]:bg-white"></button>
-                    @endforeach
-                </div>
-            @endif
-        </div>
+        </a>
 
         {{-- Nama + ringkasan di kiri, lembar data di kanan (seperti halaman detail). --}}
         <div class="container-page grid gap-x-6 gap-y-8 pt-6 md:grid-cols-12 md:pt-8 md:min-h-[17rem]">

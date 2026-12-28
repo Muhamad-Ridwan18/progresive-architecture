@@ -177,8 +177,6 @@ class PublicSiteTest extends TestCase
 
         $this->assertSame(8, substr_count($page2->getContent(), '<article'));
         $this->assertStringNotContainsString('<html', $page2->getContent(), 'Fragmen tidak boleh memuat layout.');
-        // Setiap proyek satu bingkai penuh lebar dengan carousel sendiri.
-        $this->assertSame(8, substr_count($page2->getContent(), 'data-carousel-track'));
     }
 
     public function test_pagination_stops_when_everything_is_shown(): void

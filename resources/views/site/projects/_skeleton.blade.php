@@ -6,7 +6,7 @@
 
 @foreach (range(0, GridPattern::PROJECTS_PER_PAGE - 1) as $i)
     <div data-skeleton aria-hidden="true">
-        <div class="skeleton aspect-[4/3] max-h-[85svh] w-full md:aspect-[5/2]"></div>
+        <div class="skeleton aspect-[3/2] w-full"></div>
         <div class="container-page pt-6 md:min-h-[17rem] md:pt-8">
             <div class="skeleton h-9 w-1/3"></div>
             <div class="skeleton mt-4 h-4 w-1/2" style="opacity:.6"></div>

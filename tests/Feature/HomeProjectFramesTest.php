@@ -72,44 +72,25 @@ class HomeProjectFramesTest extends TestCase
         return app(PublishProject::class)->handle($project->fresh());
     }
 
-    public function test_every_project_is_a_full_width_frame_with_its_own_carousel_of_cover_and_gallery(): void
+    public function test_every_project_is_a_full_width_cover_frame_in_its_natural_ratio(): void
     {
         $this->project('Rumah Tropis', galleryPhotos: 2);
-        $this->project('Paviliun', galleryPhotos: 0);
+        $this->project('Paviliun');
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertSame(2, substr_count($html, 'data-carousel-track'));
-        $this->assertSame(3, preg_match_all('/<img\s[^>]*alt="Rumah Tropis"/', $html), 'cover + 2 gallery photos');
+        // Hanya cover (tanpa carousel): satu gambar per proyek, bingkai berukuran rasio aslinya (1600x900 = 1,778).
+        $this->assertSame(1, preg_match_all('/<img\s[^>]*alt="Rumah Tropis"/', $html));
         $this->assertSame(1, preg_match_all('/<img\s[^>]*alt="Paviliun"/', $html));
-        // Kontrol hanya untuk proyek yang punya lebih dari satu foto.
-        $this->assertSame(1, substr_count($html, 'data-carousel-next'));
+        $this->assertSame(2, substr_count($html, 'aspect-ratio: 1.778'));
+        $this->assertStringNotContainsString('data-carousel', $html);
     }
 
-    public function test_carousel_is_capped_and_never_repeats_a_photo(): void
-    {
-        $project = $this->project('Banyak Foto', galleryPhotos: 9);
-        $cover = $project->publishedCoverUsage->file;
-        app(AttachMedia::class)->handle($cover, $project->fresh(), 'gallery', ['sort_order' => 0]);
-        app(PublishProject::class)->handle($project->fresh());
-
-        $html = $this->get('/')->getContent();
-
-        $this->assertSame(6, preg_match_all('/<img\s[^>]*alt="Banyak Foto"/', $html));
-    }
-
-    public function test_project_without_a_ready_photo_still_listed_with_an_empty_frame(): void
+    public function test_project_without_a_ready_cover_is_still_listed_with_an_empty_frame(): void
     {
         $this->project('Tanpa Foto', withCover: false);
 
-        $this->get('/')->assertOk()->assertSee('Tanpa Foto')->assertDontSee('data-carousel-next', false);
-    }
-
-    public function test_pagination_fragment_carries_carousels_too(): void
-    {
-        $this->project('Rumah Tropis', galleryPhotos: 1);
-
-        $this->get('/', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee('data-carousel-track', false);
+        $this->get('/')->assertOk()->assertSee('Tanpa Foto')->assertSee('aspect-ratio: 1.5', false);
     }
 
     public function test_home_is_only_the_project_list_without_a_headline_or_intro(): void

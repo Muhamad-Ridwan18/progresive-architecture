@@ -45,7 +45,7 @@ class ProjectController extends Controller
             ->when($active, fn ($q) => $q->where('category_id', $active->id));
 
         $items = (clone $base)
-            ->with(['category', 'publishedCoverUsage.file', 'publishedGalleryUsages.file'])
+            ->with(['category', 'publishedCoverUsage.file'])
             ->inSiteOrder()
             ->skip($offset)
             ->take($limit)
@@ -81,7 +81,7 @@ class ProjectController extends Controller
     {
         $project = Project::query()
             ->live()
-            ->with(['category', 'publishedCoverUsage.file', 'publishedGalleryUsages.file'])
+            ->with(['category', 'publishedCoverUsage.file'])
             ->where('slug', $slug)
             ->firstOrFail();
 
