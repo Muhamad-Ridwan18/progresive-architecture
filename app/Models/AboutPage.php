@@ -70,6 +70,14 @@ class AboutPage extends Model
         return 'value:'.$valueId;
     }
 
+    /** Foto hero (bingkai foto penuh di atas halaman About), hanya bila sudah siap tampil. */
+    public function heroPhoto(bool $draft): ?MediaUsage
+    {
+        $hero = $this->cover($draft);
+
+        return $hero?->file->isReady() ? $hero : null;
+    }
+
     /**
      * Foto anggota tim yang siap tampil, dengan kunci id anggota. Versi published untuk website,
      * draft untuk Preview admin.

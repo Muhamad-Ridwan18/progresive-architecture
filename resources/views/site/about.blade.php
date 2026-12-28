@@ -26,8 +26,15 @@
         <x-preview-banner :edit-url="url('/admin/about-us')" />
     @endif
 
+    {{-- Foto hero lebar penuh (mockup); opsional --}}
+    @if ($heroPhoto)
+        <div class="aspect-[4/3] w-full overflow-hidden bg-bg-soft md:aspect-[21/9]" data-hero>
+            <x-responsive-image :usage="$heroPhoto" :alt="$heroPhoto->alt_text ?: 'Progressive Architect'" sizes="100vw" cover eager />
+        </div>
+    @endif
+
     {{-- Judul besar berhuruf kapital (mockup) --}}
-    <section class="container-page pt-14 md:pt-16">
+    <section class="container-page {{ $heroPhoto ? 'pt-10 md:pt-12' : 'pt-14 md:pt-16' }}">
         <p class="label text-ink-muted">About</p>
         <h1 class="mt-6 max-w-[20ch] text-display font-medium uppercase leading-[1.05] tracking-[-0.02em]">{{ $overview['heading'] ?: 'About' }}</h1>
     </section>

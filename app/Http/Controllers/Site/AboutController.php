@@ -26,6 +26,7 @@ class AboutController extends Controller
             'content' => $content,
             'photos' => $page->teamPhotos(draft: false),
             'valuePhotos' => $page->valuePhotos(draft: false),
+            'heroPhoto' => $page->heroPhoto(draft: false),
             'preview' => false,
         ] + $this->teamData($request, $content['team']));
     }
@@ -67,6 +68,7 @@ class AboutController extends Controller
                 'content' => $page->draftContent(),
                 'photos' => $page->teamPhotos(draft: true),
                 'valuePhotos' => $page->valuePhotos(draft: true),
+                'heroPhoto' => $page->heroPhoto(draft: true),
                 'preview' => true,
             ] + $this->teamData($request, $page->draftContent()['team']))
             ->header('X-Robots-Tag', 'noindex, nofollow')

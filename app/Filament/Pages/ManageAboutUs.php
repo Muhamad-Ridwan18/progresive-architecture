@@ -97,6 +97,17 @@ class ManageAboutUs extends Page
     public function form(Schema $schema): Schema
     {
         return $schema->components([
+            Section::make('Hero Photo')
+                ->description('Opsional. Foto lebar penuh di bagian paling atas halaman About (tampil sekitar 21:9 di desktop, 4:3 di ponsel). Klik foto untuk menentukan titik fokus pemotongan.')
+                ->collapsible()
+                ->schema([
+                    Livewire::make(ProjectMediaManager::class, fn (): array => [
+                        'projectId' => AboutPage::current()->getKey(),
+                        'role' => AboutPage::ROLE_COVER,
+                        'kind' => 'about',
+                    ])->key('about-hero-photo'),
+                ]),
+
             Section::make('Company Overview')
                 ->description('Pengantar singkat perusahaan, bagian pertama halaman.')
                 ->collapsible()
