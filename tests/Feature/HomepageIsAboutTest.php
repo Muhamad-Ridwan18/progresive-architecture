@@ -55,8 +55,9 @@ class HomepageIsAboutTest extends TestCase
         ], $page->draft_version));
 
         $html = $this->get('/')->assertOk()->getContent();
+        $main = substr($html, strpos($html, '<main'));
 
-        $this->assertLessThan(strpos($html, 'Teks pengantar perusahaan.'), strpos($html, 'Company statistics'));
+        $this->assertLessThan(strpos($main, 'Teks pengantar perusahaan.'), strpos($main, 'Company statistics'));
         $this->assertStringNotContainsString('>Studio<', $html);
         // Judul tetap ada untuk pembaca layar dan mesin pencari, tetapi tidak tampil sebagai judul besar.
         $this->assertStringContainsString('<h1 class="sr-only">Judul Besar Lama</h1>', $html);
