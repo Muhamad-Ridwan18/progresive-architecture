@@ -45,4 +45,20 @@ class HomepageIsAboutTest extends TestCase
     {
         $this->get('/sitemap.xml')->assertOk()->assertSee('<loc>'.url('/').'</loc>', false)->assertSee('<loc>'.url('/projects').'</loc>', false);
     }
+
+    public function test_statistics_come_right_after_the_hero_and_the_overview_text_has_no_title_or_studio_label(): void
+    {
+        $page = AboutPage::current();
+        app(PublishAbout::class)->handle(app(SaveAboutDraft::class)->handle($page, [
+            'overview' => ['heading' => 'Judul Besar Lama', 'body' => 'Teks pengantar perusahaan.'],
+            'statistics' => [['value' => '25+', 'label' => 'Proyek desain']],
+        ], $page->draft_version));
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertLessThan(strpos($html, 'Teks pengantar perusahaan.'), strpos($html, 'Company statistics'));
+        $this->assertStringNotContainsString('>Studio<', $html);
+        // Judul tetap ada untuk pembaca layar dan mesin pencari, tetapi tidak tampil sebagai judul besar.
+        $this->assertStringContainsString('<h1 class="sr-only">Judul Besar Lama</h1>', $html);
+    }
 }
