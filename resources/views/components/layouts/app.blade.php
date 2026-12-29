@@ -247,7 +247,7 @@
                     <a href="{{ route('filament.admin.auth.login') }}" rel="nofollow" class="hover:text-ink hover:underline">Staff login</a>
                 </div>
                 {{-- Kredit pembuat website: wajib ada di footer dan tidak dapat diubah dari dashboard. --}}
-                <p>Design by Webyouneed</p>
+                <p>Design by <a href="https://webyouneed.id" target="_blank" rel="noopener">Webyouneed</a></p>
             </div>
         </div>
     </footer>

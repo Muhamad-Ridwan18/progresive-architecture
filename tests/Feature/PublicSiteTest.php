@@ -372,8 +372,9 @@ class PublicSiteTest extends TestCase
 
         $html = $this->get('/projects')->assertOk()->getContent();
 
-        // Menu dan footer masing-masing memuat empat ikon; semuanya bertanda aria-label dan berisi logo SVG.
-        $this->assertSame(8, substr_count($html, 'target="_blank"'));
+        // Menu dan footer masing-masing memuat empat ikon; semuanya bertanda aria-label dan berisi logo SVG
+        // (ditambah satu tautan kredit pembuat website di footer).
+        $this->assertSame(8, substr_count($html, 'target="_blank"') - 1);
         foreach (['Instagram', 'LinkedIn', 'TikTok', 'Blog'] as $label) {
             $this->assertSame(2, substr_count($html, 'aria-label="'.$label.'"'));
         }
@@ -599,8 +600,8 @@ class PublicSiteTest extends TestCase
 
     public function test_footer_always_credits_webyouneed(): void
     {
-        $this->get('/projects')->assertOk()->assertSee('Design by Webyouneed');
-        $this->get('/contact')->assertOk()->assertSee('Design by Webyouneed');
+        $this->get('/projects')->assertOk()->assertSee('Design by <a href="https://webyouneed.id" target="_blank" rel="noopener">Webyouneed</a>', false);
+        $this->get('/contact')->assertOk()->assertSee('Design by <a href="https://webyouneed.id" target="_blank" rel="noopener">Webyouneed</a>', false);
     }
 
     public function test_seo_is_generated_automatically_from_the_page_and_site_identity(): void
