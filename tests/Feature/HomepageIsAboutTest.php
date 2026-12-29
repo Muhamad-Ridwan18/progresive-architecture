@@ -82,4 +82,12 @@ class HomepageIsAboutTest extends TestCase
         $this->assertSame([route('home'), true], $links['Home']);
         $this->assertSame([route('home').'#about', false], $links['About']);
     }
+
+    public function test_menu_links_are_marked_for_the_active_state_script(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(4, substr_count(substr($html, strpos($html, 'id="site-menu"'), 3000), 'data-menu-link'));
+        $this->assertStringContainsString('aria-[current=page]:underline', $html);
+    }
 }

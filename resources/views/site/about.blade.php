@@ -28,7 +28,7 @@
 
     {{-- Carousel cover semua proyek, selalu dengan teks hero di atasnya (mockup). Tanpa proyek berfoto, bagian ini tidak ada. --}}
     @if ($heroSlides->isNotEmpty())
-        <section data-carousel data-hero class="relative bg-bg-soft" aria-roledescription="carousel" aria-label="Projects">
+        <section data-carousel data-hero data-interval="{{ $content['hero']['interval'] ?? \App\Support\AboutContent::DEFAULT_INTERVAL }}" class="relative bg-bg-soft" aria-roledescription="carousel" aria-label="Projects">
             <div data-carousel-track class="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 @foreach ($heroSlides as $slide)
                     <a href="{{ $slide->url() }}" aria-label="{{ $slide->name }}"
@@ -55,8 +55,9 @@
                 </button>
                 <div class="absolute bottom-4 left-1/2 hidden -translate-x-1/2 gap-2 [.js_&]:flex md:bottom-8">
                     @foreach ($heroSlides as $slide)
+                        {{-- Penanda berbentuk pil tipis; hanya 5 yang tampil sekaligus (js/hero-carousel.js menggesernya mengikuti foto aktif). --}}
                         <button type="button" data-carousel-dot aria-label="Go to {{ $slide->name }}" aria-current="{{ $loop->first ? 'true' : 'false' }}"
-                                class="size-2 rounded-full bg-white/50 aria-[current=true]:bg-white"></button>
+                                class="h-1 w-5 rounded-full bg-white/50 transition-all duration-300 aria-[current=true]:w-8 aria-[current=true]:bg-white {{ $loop->index >= 5 ? 'hidden' : '' }}"></button>
                     @endforeach
                 </div>
             @endif

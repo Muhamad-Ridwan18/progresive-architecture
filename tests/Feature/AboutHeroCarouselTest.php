@@ -146,4 +146,33 @@ class AboutHeroCarouselTest extends TestCase
         $this->actingAs(User::factory()->create());
         $this->assertStringContainsString('Teks Draft Baru', $this->hero('/preview/about'));
     }
+
+    public function test_only_five_pill_dots_show_at_first_while_every_slide_keeps_its_own_dot(): void
+    {
+        foreach (range(2018, 2024) as $year) {
+            $this->project('Rumah '.$year, $year);
+        }
+
+        $hero = $this->hero();
+
+        $this->assertSame(7, substr_count($hero, 'data-carousel-dot'));
+        $this->assertSame(2, preg_match_all('/data-carousel-dot[^>]*class="[^"]*\bhidden\b/', $hero));
+        $this->assertStringContainsString('h-1 w-5 rounded-full', $hero);
+    }
+
+    public function test_slide_interval_defaults_to_three_seconds_and_can_be_set_in_the_editor(): void
+    {
+        $this->project('Rumah Terbit', 2024);
+
+        $this->assertStringContainsString('data-interval="3"', $this->hero());
+
+        $this->publishAbout(['overview' => ['heading' => 'Tentang kami', 'body' => 'Kontraktor.'], 'hero' => ['interval' => '8']]);
+        $this->assertStringContainsString('data-interval="8"', $this->hero());
+
+        // Nilai di luar 1-60 atau bukan angka dianggap kosong (kembali ke bawaan).
+        foreach (['0', '61', '2.5', 'abc'] as $bad) {
+            $this->publishAbout(['overview' => ['heading' => 'Tentang kami', 'body' => 'Kontraktor.'], 'hero' => ['interval' => $bad]]);
+            $this->assertStringContainsString('data-interval="3"', $this->hero(), "interval {$bad}");
+        }
+    }
 }

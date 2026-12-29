@@ -24,11 +24,18 @@ final class AboutContent
 
     public const MAX_TEAM = 60;
 
+    /** Jeda putar otomatis carousel (detik); kosong = bawaan {@see self::DEFAULT_INTERVAL}. */
+    public const MIN_INTERVAL = 1;
+
+    public const MAX_INTERVAL = 60;
+
+    public const DEFAULT_INTERVAL = 3;
+
     /** @return array<string, mixed> */
     public static function empty(): array
     {
         return [
-            'hero' => ['text' => null],
+            'hero' => ['text' => null, 'interval' => null],
             'overview' => ['heading' => null, 'body' => null],
             'history' => ['body' => null, 'milestones' => []],
             'vision_mission' => ['vision' => null, 'mission' => null],
@@ -48,7 +55,7 @@ final class AboutContent
     public static function normalize(array $raw): array
     {
         return [
-            'hero' => self::fields($raw['hero'] ?? [], ['text']),
+            'hero' => self::fields($raw['hero'] ?? [], ['text']) + ['interval' => self::interval($raw['hero']['interval'] ?? null)],
             'overview' => self::fields($raw['overview'] ?? [], ['heading', 'body']),
             'history' => [
                 'body' => self::text($raw['history']['body'] ?? null),
@@ -75,6 +82,7 @@ final class AboutContent
 
         Validator::make($content, [
             'hero.text' => ['nullable', 'string', 'max:120'],
+            'hero.interval' => ['nullable', 'integer', 'min:'.self::MIN_INTERVAL, 'max:'.self::MAX_INTERVAL],
 
             'overview.heading' => ['nullable', 'string', 'max:160'],
             'overview.body' => ['nullable', 'string', 'max:5000'],
@@ -186,6 +194,18 @@ final class AboutContent
      * @param  list<string>  $keys
      * @return array<string, ?string>
      */
+    /** Jeda carousel: bilangan bulat 1-60 detik, selain itu dianggap kosong (memakai bawaan). */
+    private static function interval(mixed $value): ?int
+    {
+        if (! is_numeric($value) || (string) (int) $value !== trim((string) $value)) {
+            return null;
+        }
+
+        $seconds = (int) $value;
+
+        return $seconds >= self::MIN_INTERVAL && $seconds <= self::MAX_INTERVAL ? $seconds : null;
+    }
+
     private static function fields(mixed $data, array $keys): array
     {
         $data = is_array($data) ? $data : [];

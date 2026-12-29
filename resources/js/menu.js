@@ -89,4 +89,42 @@ if (toggle && menu && close) {
             dismiss();
         }
     });
+
+    // Penanda halaman aktif di homepage: "Home" dan "About" berada di halaman yang sama, jadi yang aktif mengikuti
+    // posisi scroll: "About" setelah bagian About mencapai bawah header, selain itu "Home".
+    const aboutSection = document.getElementById('about');
+    const homeLink = [...menu.querySelectorAll('a[data-menu-link]')].find((a) => a.pathname === location.pathname && !a.hash);
+    const aboutLink = [...menu.querySelectorAll('a[data-menu-link]')].find((a) => a.pathname === location.pathname && a.hash === '#about');
+
+    if (aboutSection && homeLink && aboutLink) {
+        const header = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 64;
+        let ticking = false;
+
+        const syncCurrent = () => {
+            ticking = false;
+            const onAbout = aboutSection.getBoundingClientRect().top <= header() + 40;
+
+            aboutLink.toggleAttribute('aria-current', onAbout);
+            homeLink.toggleAttribute('aria-current', !onAbout);
+
+            if (onAbout) {
+                aboutLink.setAttribute('aria-current', 'page');
+            } else {
+                homeLink.setAttribute('aria-current', 'page');
+            }
+        };
+
+        window.addEventListener(
+            'scroll',
+            () => {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(syncCurrent);
+                }
+            },
+            { passive: true },
+        );
+        syncCurrent();
+    }
 }
+

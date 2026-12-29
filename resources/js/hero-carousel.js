@@ -10,7 +10,8 @@ if (root) {
     const count = track.children.length;
     const dots = Array.from(root.querySelectorAll('[data-carousel-dot]'));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const INTERVAL = 5500;
+    // Jeda putar otomatis (detik) dari pengaturan di admin; bawaan 3 detik.
+    const INTERVAL = (Number(root.dataset.interval) > 0 ? Number(root.dataset.interval) : 3) * 1000;
     let timer = null;
     let paused = false;
 
@@ -35,6 +36,19 @@ if (root) {
 
     dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
 
+    // Penanda: semua foto punya satu, tetapi hanya VISIBLE_DOTS yang tampil, menggeser mengikuti foto aktif.
+    const VISIBLE_DOTS = 5;
+
+    const syncDots = () => {
+        const index = current();
+        const start = Math.min(Math.max(index - Math.floor(VISIBLE_DOTS / 2), 0), Math.max(dots.length - VISIBLE_DOTS, 0));
+
+        dots.forEach((dot, i) => {
+            dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+            dot.classList.toggle('hidden', i < start || i >= start + VISIBLE_DOTS);
+        });
+    };
+
     let ticking = false;
 
     track.addEventListener(
@@ -44,7 +58,7 @@ if (root) {
                 ticking = true;
                 window.requestAnimationFrame(() => {
                     ticking = false;
-                    dots.forEach((dot, i) => dot.setAttribute('aria-current', i === current() ? 'true' : 'false'));
+                    syncDots();
                 });
             }
         },

@@ -147,8 +147,8 @@
                 </div>
                 <nav aria-label="Main" class="mt-2 flex flex-col gap-1">
                     @foreach ($menu as [$label, $url, $current])
-                        <a href="{{ $url }}" @if ($current) aria-current="page" @endif style="--i: {{ $loop->index }}"
-                           class="w-fit text-h2 font-medium uppercase leading-[1.2] tracking-[-0.02em] {{ $current ? 'underline decoration-2 underline-offset-8' : '' }}">
+                        <a href="{{ $url }}" data-menu-link @if ($current) aria-current="page" @endif style="--i: {{ $loop->index }}"
+                           class="w-fit text-h2 font-medium uppercase leading-[1.2] tracking-[-0.02em] aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">
                             {{ $label }}
                         </a>
                     @endforeach

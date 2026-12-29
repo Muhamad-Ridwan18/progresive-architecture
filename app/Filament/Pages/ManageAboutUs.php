@@ -102,6 +102,17 @@ class ManageAboutUs extends Page
                 ->collapsible()
                 ->schema([
                     self::auto(TextInput::make('hero.text')->label('Hero text')->placeholder('Beyond form, towards meaning')->maxLength(120)),
+                    self::auto(
+                        TextInput::make('hero.interval')
+                            ->label('Slide interval')
+                            ->helperText('Detik antar foto saat carousel berputar otomatis. Kosongkan untuk memakai bawaan ('.AboutContent::DEFAULT_INTERVAL.' detik).')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(AboutContent::MIN_INTERVAL)
+                            ->maxValue(AboutContent::MAX_INTERVAL)
+                            ->suffix('seconds')
+                            ->placeholder((string) AboutContent::DEFAULT_INTERVAL),
+                    ),
                 ]),
 
             Section::make('Company Overview')
