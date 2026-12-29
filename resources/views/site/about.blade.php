@@ -39,8 +39,9 @@
             </div>
 
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2" style="background:linear-gradient(to top, rgb(0 0 0 / .45), transparent)"></div>
-            <p class="pointer-events-none absolute bottom-6 left-6 max-w-[18ch] text-2xl font-light uppercase leading-[1.2] tracking-[0.14em] text-white md:bottom-14 md:left-16 md:text-5xl"
-               style="text-shadow:0 2px 24px rgb(0 0 0 / .35)">{{ $content['hero']['text'] ?: 'Beyond form, towards meaning' }}</p>
+            {{-- Teks dipecah setelah koma pertama: "Beyond form," / "towards meaning" (tiap baris tidak terpotong). --}}
+            <p class="pointer-events-none absolute bottom-10 left-6 max-w-[calc(100%-3rem)] text-xl font-light uppercase leading-[1.25] tracking-[0.14em] text-white sm:text-3xl md:bottom-16 md:left-16 md:text-5xl"
+               style="text-shadow:0 2px 24px rgb(0 0 0 / .35)">{!! preg_replace('/,\s+/', ',<br>', e($content['hero']['text'] ?: 'Beyond form, towards meaning'), 1) !!}</p>
 
             @if ($heroSlides->count() > 1)
                 {{-- Panah hanya muncul saat JavaScript aktif; tanpa itu foto tetap dapat digeser. --}}
@@ -52,6 +53,12 @@
                         class="absolute right-2 top-1/2 hidden h-16 w-12 -translate-y-1/2 items-center justify-center text-5xl font-light leading-none text-white [.js_&]:flex md:right-6" style="text-shadow:0 1px 12px rgb(0 0 0 / .4)">
                     <span aria-hidden="true">&#8250;</span>
                 </button>
+                <div class="absolute bottom-4 right-6 hidden gap-2 [.js_&]:flex md:bottom-8 md:right-16">
+                    @foreach ($heroSlides as $slide)
+                        <button type="button" data-carousel-dot aria-label="Go to {{ $slide->name }}" aria-current="{{ $loop->first ? 'true' : 'false' }}"
+                                class="size-2 rounded-full bg-white/50 aria-[current=true]:bg-white"></button>
+                    @endforeach
+                </div>
             @endif
         </section>
     @endif

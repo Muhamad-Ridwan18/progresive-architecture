@@ -94,6 +94,7 @@ class AboutHeroCarouselTest extends TestCase
         $this->assertLessThan(strpos($hero, 'Rumah 2021'), strpos($hero, 'Rumah 2024'));
         $this->assertLessThan(strpos($hero, 'Rumah 2019'), strpos($hero, 'Rumah 2021'));
         $this->assertStringContainsString('data-carousel-next', $hero);
+        $this->assertSame(3, substr_count($hero, 'data-carousel-dot'));
     }
 
     public function test_hero_skips_draft_projects_and_projects_without_a_cover(): void
@@ -113,7 +114,7 @@ class AboutHeroCarouselTest extends TestCase
     {
         $this->project('Rumah Terbit', 2024);
 
-        $this->assertStringContainsString('Beyond form, towards meaning', $this->hero());
+        $this->assertStringContainsString('Beyond form,<br>towards meaning', $this->hero());
 
         $this->publishAbout(['overview' => ['heading' => 'Tentang kami', 'body' => 'Kontraktor.'], 'hero' => ['text' => 'Dibangun <b>untuk</b> hidup']]);
 
@@ -131,6 +132,7 @@ class AboutHeroCarouselTest extends TestCase
         $hero = $this->hero();
         $this->assertStringContainsString('Satu-satunya', $hero);
         $this->assertStringNotContainsString('data-carousel-next', $hero);
+        $this->assertStringNotContainsString('data-carousel-dot', $hero);
     }
 
     public function test_preview_shows_the_draft_hero_text_while_the_site_keeps_the_published_one(): void
