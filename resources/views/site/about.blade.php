@@ -53,7 +53,7 @@
                         class="absolute right-2 top-1/2 hidden h-16 w-12 -translate-y-1/2 items-center justify-center text-5xl font-light leading-none text-white [.js_&]:flex md:right-6" style="text-shadow:0 1px 12px rgb(0 0 0 / .4)">
                     <span aria-hidden="true">&#8250;</span>
                 </button>
-                <div class="absolute bottom-4 right-6 hidden gap-2 [.js_&]:flex md:bottom-8 md:right-16">
+                <div class="absolute bottom-4 left-1/2 hidden -translate-x-1/2 gap-2 [.js_&]:flex md:bottom-8">
                     @foreach ($heroSlides as $slide)
                         <button type="button" data-carousel-dot aria-label="Go to {{ $slide->name }}" aria-current="{{ $loop->first ? 'true' : 'false' }}"
                                 class="size-2 rounded-full bg-white/50 aria-[current=true]:bg-white"></button>

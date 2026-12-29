@@ -25,11 +25,12 @@
         'sameAs' => array_values($site['social']) ?: null,
     ]);
 
-    // Menu mengikuti company profile: Home, About, News, Contact (Team ada di dalam About). Careers berada di bawah News
+    // Menu mengikuti company profile: Home, About, News, Contact (Team ada di dalam About). Home dan About berada di halaman
+    // yang sama (/); About adalah tautan ke bagiannya, jadi tidak pernah bertanda halaman aktif. Careers berada di bawah News
     // (tab pada halaman News), tetapi tetap dapat dibuka langsung di /careers.
     $menu = [
-        ['Home', route('projects.index'), request()->routeIs('projects.*')],
-        ['About', route('home').'#about', request()->routeIs('home')],
+        ['Home', route('home'), request()->routeIs('home')],
+        ['About', route('home').'#about', false],
         ['News', route('news'), request()->routeIs('news', 'news.*', 'careers', 'careers.*')],
         ['Contact', route('contact'), request()->routeIs('contact')],
     ];

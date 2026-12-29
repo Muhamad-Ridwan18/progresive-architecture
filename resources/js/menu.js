@@ -60,6 +60,20 @@ if (toggle && menu && close) {
         // bagian itu tanpa memuat ulang halaman.
         const target = link.hash && link.pathname === location.pathname ? document.querySelector(link.hash) : null;
 
+        // Tautan ke halaman yang sedang dibuka tanpa bagian (mis. "Home" di homepage): tutup menu dan kembali ke atas
+        // dengan halus, tanpa memuat ulang.
+        const sameDocument = !link.hash && link.pathname === location.pathname && link.search === location.search;
+
+        if (sameDocument) {
+            event.preventDefault();
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+            window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            history.replaceState({}, '', link.pathname + link.search);
+
+            return;
+        }
+
         if (target) {
             event.preventDefault();
             menu.hidden = true;

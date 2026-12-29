@@ -67,4 +67,19 @@ class HomepageIsAboutTest extends TestCase
         // Judul tetap ada untuk pembaca layar dan mesin pencari, tetapi tidak tampil sebagai judul besar.
         $this->assertStringContainsString('<h1 class="sr-only">Judul Besar Lama</h1>', $html);
     }
+
+    public function test_the_menu_home_item_points_to_the_root_and_about_is_an_in_page_link(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $menu = substr($html, strpos($html, 'id="site-menu"'), strpos($html, '</nav>', strpos($html, 'id="site-menu"')) - strpos($html, 'id="site-menu"'));
+
+        $links = [];
+        preg_match_all('#<a href="([^"]*)"([^>]*)>\s*([A-Za-z]+)\s*</a>#', $menu, $found, PREG_SET_ORDER);
+        foreach ($found as $match) {
+            $links[$match[3]] = [$match[1], str_contains($match[2], 'aria-current')];
+        }
+
+        $this->assertSame([route('home'), true], $links['Home']);
+        $this->assertSame([route('home').'#about', false], $links['About']);
+    }
 }
