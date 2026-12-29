@@ -61,7 +61,7 @@ class HomepageIsAboutTest extends TestCase
         // Angka statistik berada di luar bagian About (tujuan #about dimulai setelahnya).
         $this->assertLessThan(strpos($main, 'id="about"'), strpos($main, 'Company statistics'));
         $this->assertStringNotContainsString('>Studio<', $html);
-        $this->assertStringContainsString('<h2 class="label text-ink-muted">About</h2>', $html);
+        $this->assertStringContainsString('<h2 class="label text-ink-muted md:col-span-3">About</h2>', $html);
         $this->assertStringContainsString('id="about"', $html);
         $this->assertStringContainsString('href="'.route('home').'#about"', $html);
         // Judul tetap ada untuk pembaca layar dan mesin pencari, tetapi tidak tampil sebagai judul besar.

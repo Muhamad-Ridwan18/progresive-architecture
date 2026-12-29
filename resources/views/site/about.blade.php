@@ -79,11 +79,11 @@
 
     <h1 class="sr-only">{{ $overview['heading'] ?: 'About' }}</h1>
 
-    {{-- About (Company Overview): label di atas, lalu teksnya. Tujuan tautan menu "About" (#about). --}}
+    {{-- About (Company Overview): susunan sama dengan History (label di kiri, teks di kanan). Tujuan tautan menu "About" (#about). --}}
     @if ($overview['body'])
-        <section id="about" class="container-page {{ $gap }} scroll-mt-[var(--header-height)]">
-            <h2 class="label text-ink-muted">About</h2>
-            <x-prose :text="$overview['body']" class="mt-6 max-w-[68ch] text-lead" />
+        <section id="about" class="container-page {{ $gap }} grid scroll-mt-[var(--header-height)] gap-6 border-t border-line pt-6 md:grid-cols-12 md:gap-x-6">
+            <h2 class="label text-ink-muted md:col-span-3">About</h2>
+            <x-prose :text="$overview['body']" class="max-w-[68ch] text-lead md:col-span-8" />
         </section>
     @endif
 
