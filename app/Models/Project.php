@@ -81,10 +81,13 @@ class Project extends Model
         ]);
     }
 
-    /** Urutan tampil di website: terbaru dulu. Dipakai bersama oleh listing dan Next/Previous. */
+    /**
+     * Urutan tampil di website: tahun proyek terbaru dulu (descending); proyek tanpa tahun di akhir. Dalam tahun yang
+     * sama, yang lebih baru dipublikasikan dulu. Dipakai bersama oleh listing dan Next/Previous.
+     */
     public function scopeInSiteOrder(Builder $query): Builder
     {
-        return $query->orderByDesc('published_at')->orderByDesc('id');
+        return $query->orderByRaw('year is null')->orderByDesc('year')->orderByDesc('published_at')->orderByDesc('id');
     }
 
     // ------------------------------------------------------------------ draft vs published

@@ -165,18 +165,20 @@ class PublicSiteTest extends TestCase
 
         $response = $this->get('/projects')->assertOk();
 
-        $this->assertSame(8, substr_count($response->getContent(), '<article'));
+        $this->assertSame(8, substr_count($response->getContent(), 'data-project-link'));
         $response->assertSee('data-sentinel', false)->assertSee('page=2', false);
     }
 
-    public function test_ajax_returns_a_bare_fragment_and_each_page_is_a_batch_of_full_frames(): void
+    public function test_ajax_returns_a_bare_fragment_and_the_pattern_continues_across_pages(): void
     {
         $this->many(20);
 
         $page2 = $this->get('/projects?page=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        $this->assertSame(8, substr_count($page2->getContent(), '<article'));
+        $this->assertSame(8, substr_count($page2->getContent(), 'data-project-link'));
         $this->assertStringNotContainsString('<html', $page2->getContent(), 'Fragmen tidak boleh memuat layout.');
+        // Listing dua kolom sama besar (mockup): setiap item memakai setengah lebar.
+        $this->assertSame(8, substr_count($page2->getContent(), 'md:col-span-6'));
     }
 
     public function test_pagination_stops_when_everything_is_shown(): void
@@ -185,7 +187,7 @@ class PublicSiteTest extends TestCase
 
         $last = $this->get('/projects?page=3', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        $this->assertSame(4, substr_count($last->getContent(), '<article'));
+        $this->assertSame(4, substr_count($last->getContent(), 'data-project-link'));
         $this->assertStringNotContainsString('data-sentinel', $last->getContent());
     }
 
@@ -207,7 +209,7 @@ class PublicSiteTest extends TestCase
 
         $restored = $this->get('/projects?upto=2', ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        $this->assertSame(16, substr_count($restored->getContent(), '<article'));
+        $this->assertSame(16, substr_count($restored->getContent(), 'data-project-link'));
         $restored->assertSee('page=3', false);
     }
 
@@ -224,11 +226,11 @@ class PublicSiteTest extends TestCase
     public function test_detail_page_shows_content_gallery_and_neighbours(): void
     {
         $this->travel(-3)->hours();
-        $older = $this->published('Older Project');
+        $older = $this->published('Older Project', null, ['year' => 2019]);
         $this->travel(1)->hours();
         $middle = $this->published('Middle Project', null, ['location' => 'Bandung', 'year' => 2021, 'description' => "Paragraf satu.\n\nParagraf dua."]);
         $this->travel(1)->hours();
-        $newer = $this->published('Newer Project');
+        $newer = $this->published('Newer Project', null, ['year' => 2024]);
 
         app(AttachMedia::class)->handle($this->media(1), $middle->fresh(), 'cover', ['alt_text' => 'Fasad depan']);
         foreach ([2, 3] as $seed) {

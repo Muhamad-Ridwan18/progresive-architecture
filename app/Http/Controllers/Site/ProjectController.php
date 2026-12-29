@@ -112,22 +112,18 @@ class ProjectController extends Controller
     }
 
     /**
-     * Proyek berikutnya/sebelumnya dalam urutan yang sama dengan listing (terbaru dulu).
-     * "Next" = lebih lama, "Previous" = lebih baru. Null bila tidak ada.
+     * Proyek berikutnya/sebelumnya dalam urutan yang sama dengan listing (tahun terbaru dulu).
+     * "Next" = berikutnya dalam daftar (lebih lama), "Previous" = sebelumnya (lebih baru). Null bila tidak ada.
      */
     private function neighbour(Project $project, bool $older): ?PublicProject
     {
-        $neighbour = Project::query()
-            ->live()
+        $ids = Project::query()->live()->inSiteOrder()->pluck('id');
+        $position = $ids->search($project->id);
+        $neighbourId = $position === false ? null : $ids->get($position + ($older ? 1 : -1));
+
+        $neighbour = $neighbourId === null ? null : Project::query()
             ->with(['category', 'publishedCoverUsage.file'])
-            ->where(function ($q) use ($project, $older) {
-                $op = $older ? '<' : '>';
-                $q->where('published_at', $op, $project->published_at)
-                    ->orWhere(fn ($q) => $q->where('published_at', $project->published_at)->where('id', $op, $project->id));
-            })
-            ->orderBy('published_at', $older ? 'desc' : 'asc')
-            ->orderBy('id', $older ? 'desc' : 'asc')
-            ->first();
+            ->find($neighbourId);
 
         return $neighbour ? PublicProject::published($neighbour) : null;
     }
