@@ -46,12 +46,12 @@
             @if ($heroSlides->count() > 1)
                 {{-- Panah hanya muncul saat JavaScript aktif; tanpa itu foto tetap dapat digeser. --}}
                 <button type="button" data-carousel-prev aria-label="Previous project"
-                        class="absolute left-2 top-1/2 hidden h-16 w-12 -translate-y-1/2 items-center justify-center text-5xl font-light leading-none text-white opacity-50 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 [.js_&]:flex md:left-6" style="text-shadow:0 1px 12px rgb(0 0 0 / .4)">
-                    <span aria-hidden="true">&#8249;</span>
+                        class="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-3xl font-light leading-none text-white/70 backdrop-blur-md transition duration-200 hover:border-white/50 hover:bg-white/30 hover:text-white focus-visible:border-white/50 focus-visible:bg-white/30 focus-visible:text-white [.js_&]:flex md:left-6">
+                    <span aria-hidden="true" class="-mt-1">&#8249;</span>
                 </button>
                 <button type="button" data-carousel-next aria-label="Next project"
-                        class="absolute right-2 top-1/2 hidden h-16 w-12 -translate-y-1/2 items-center justify-center text-5xl font-light leading-none text-white opacity-50 transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100 [.js_&]:flex md:right-6" style="text-shadow:0 1px 12px rgb(0 0 0 / .4)">
-                    <span aria-hidden="true">&#8250;</span>
+                        class="absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/10 text-3xl font-light leading-none text-white/70 backdrop-blur-md transition duration-200 hover:border-white/50 hover:bg-white/30 hover:text-white focus-visible:border-white/50 focus-visible:bg-white/30 focus-visible:text-white [.js_&]:flex md:right-6">
+                    <span aria-hidden="true" class="-mt-1">&#8250;</span>
                 </button>
                 <div class="absolute bottom-4 left-1/2 hidden -translate-x-1/2 gap-2 [.js_&]:flex md:bottom-8">
                     @foreach ($heroSlides as $slide)
