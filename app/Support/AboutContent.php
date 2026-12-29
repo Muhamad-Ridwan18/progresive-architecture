@@ -28,6 +28,7 @@ final class AboutContent
     public static function empty(): array
     {
         return [
+            'hero' => ['text' => null],
             'overview' => ['heading' => null, 'body' => null],
             'history' => ['body' => null, 'milestones' => []],
             'vision_mission' => ['vision' => null, 'mission' => null],
@@ -47,6 +48,7 @@ final class AboutContent
     public static function normalize(array $raw): array
     {
         return [
+            'hero' => self::fields($raw['hero'] ?? [], ['text']),
             'overview' => self::fields($raw['overview'] ?? [], ['heading', 'body']),
             'history' => [
                 'body' => self::text($raw['history']['body'] ?? null),
@@ -72,6 +74,8 @@ final class AboutContent
         $content = self::normalize($raw);
 
         Validator::make($content, [
+            'hero.text' => ['nullable', 'string', 'max:120'],
+
             'overview.heading' => ['nullable', 'string', 'max:160'],
             'overview.body' => ['nullable', 'string', 'max:5000'],
 

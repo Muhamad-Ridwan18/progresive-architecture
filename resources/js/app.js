@@ -1,5 +1,6 @@
 import './menu';
 import './projects';
+import './hero-carousel';
 import './lightbox';
 import './interactions';
 import './careers';
