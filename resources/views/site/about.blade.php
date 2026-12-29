@@ -46,11 +46,11 @@
             @if ($heroSlides->count() > 1)
                 {{-- Panah hanya muncul saat JavaScript aktif; tanpa itu foto tetap dapat digeser. --}}
                 <button type="button" data-carousel-prev aria-label="Previous project"
-                        class="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black/10 text-3xl font-light leading-none text-white shadow-[0_1px_6px_rgb(0_0_0/0.1)] backdrop-blur-sm transition duration-200 hover:border-white/70 hover:bg-black/25 focus-visible:border-white/70 focus-visible:bg-black/25 [.js_&]:flex md:left-6">
+                        class="absolute left-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/[0.04] text-3xl font-light leading-none text-white shadow-[0_1px_6px_rgb(0_0_0/0.1)] backdrop-blur-sm transition duration-200 hover:border-white/70 hover:bg-black/15 focus-visible:border-white/70 focus-visible:bg-black/15 [.js_&]:flex md:left-6">
                     <span aria-hidden="true" class="-mt-1">&#8249;</span>
                 </button>
                 <button type="button" data-carousel-next aria-label="Next project"
-                        class="absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black/10 text-3xl font-light leading-none text-white shadow-[0_1px_6px_rgb(0_0_0/0.1)] backdrop-blur-sm transition duration-200 hover:border-white/70 hover:bg-black/25 focus-visible:border-white/70 focus-visible:bg-black/25 [.js_&]:flex md:right-6">
+                        class="absolute right-2 top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/[0.04] text-3xl font-light leading-none text-white shadow-[0_1px_6px_rgb(0_0_0/0.1)] backdrop-blur-sm transition duration-200 hover:border-white/70 hover:bg-black/15 focus-visible:border-white/70 focus-visible:bg-black/15 [.js_&]:flex md:right-6">
                     <span aria-hidden="true" class="-mt-1">&#8250;</span>
                 </button>
                 <div class="absolute bottom-4 left-1/2 hidden -translate-x-1/2 gap-2 [.js_&]:flex md:bottom-8">
