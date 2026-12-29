@@ -178,9 +178,9 @@
         <div class="container-page relative h-full">
             <div class="absolute right-6 w-[min(28rem,calc(100vw-3rem))] border border-line bg-bg shadow-2xl" style="top: calc(var(--header-height) - 0.5rem)">
                 <form method="GET" action="{{ route('search') }}" role="search" class="flex items-center gap-2 px-4">
-                    <label for="search-input" class="sr-only">Cari di website</label>
+                    <label for="search-input" class="sr-only">Search the website</label>
                     <input id="search-input" name="q" type="search" autocomplete="off" maxlength="100"
-                           data-live="{{ route('search.live') }}" placeholder="Cari proyek, artikel, atau lowongan"
+                           data-live="{{ route('search.live') }}" placeholder="Search projects, articles, or vacancies"
                            class="h-14 min-w-0 flex-1 border-0 bg-transparent p-0 text-body placeholder:text-ink-muted/60 focus:outline-none focus:ring-0">
                     <button type="button" id="search-close" class="-mr-3 flex h-11 w-11 shrink-0 items-center justify-center text-2xl" aria-label="Close search">&times;</button>
                 </form>

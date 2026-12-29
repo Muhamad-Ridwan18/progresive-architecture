@@ -5,9 +5,9 @@
 @php $compact = $compact ?? false; @endphp
 
 @if ($tooShort ?? false)
-    <p class="text-ink-muted">Ketik minimal 2 huruf untuk mencari.</p>
+    <p class="text-ink-muted">Type at least 2 letters to search.</p>
 @elseif ($total === 0)
-    <p class="text-ink-muted">Tidak ada hasil untuk &ldquo;{{ $q }}&rdquo;.</p>
+    <p class="text-ink-muted">No results for &ldquo;{{ $q }}&rdquo;.</p>
 @else
     <div class="{{ $compact ? 'space-y-6' : 'space-y-10' }}">
         @foreach ($groups as $key => $items)

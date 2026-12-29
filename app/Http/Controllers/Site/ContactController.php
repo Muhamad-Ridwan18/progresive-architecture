@@ -45,11 +45,11 @@ class ContactController extends Controller
         $age = $this->formAge($request->input('_t'));
 
         if ($age === null || $age > self::MAX_SECONDS) {
-            return $this->failure('Formulir sudah kedaluwarsa. Silakan kirim ulang.');
+            return $this->failure('The form has expired. Please submit it again.');
         }
 
         if ($age < self::MIN_SECONDS) {
-            return $this->failure('Mohon tunggu sebentar sebelum mengirim, lalu coba lagi.');
+            return $this->failure('Please wait a moment before sending, then try again.');
         }
 
         $recipient = Settings::get('contact_email');
@@ -58,7 +58,7 @@ class ContactController extends Controller
         if (blank($recipient)) {
             Log::error('Formulir kontak dikirim tetapi email perusahaan belum diatur di Website Settings.');
 
-            return $this->failure('Formulir kontak belum dapat dipakai saat ini. Silakan hubungi kami melalui telepon.');
+            return $this->failure('The contact form is not available right now. Please call us instead.');
         }
 
         $data = $request->validated();

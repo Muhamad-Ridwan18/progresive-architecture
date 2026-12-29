@@ -57,7 +57,7 @@ if (trigger && overlay && input && results && close) {
             }
         } catch (error) {
             if (error.name !== 'AbortError') {
-                results.textContent = 'Pencarian gagal. Tekan Enter untuk membuka hasil lengkap.';
+                results.textContent = 'Search failed. Press Enter to open the full results.';
             }
         }
     };

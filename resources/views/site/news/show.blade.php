@@ -27,7 +27,7 @@
         <div class="mt-12 grid gap-10 md:grid-cols-12">
             @if ($article->authorName)
                 <div class="md:col-span-3">
-                    <p class="label text-ink-muted">Penulis</p>
+                    <p class="label text-ink-muted">Author</p>
                     <p class="mt-1">{{ $article->authorName }}</p>
                 </div>
             @endif

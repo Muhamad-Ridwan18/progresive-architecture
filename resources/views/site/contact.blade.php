@@ -3,7 +3,7 @@
     $field = 'mt-2 block w-full border-0 border-b border-ink bg-transparent px-0 py-3 text-body placeholder:text-ink-muted/60';
 @endphp
 
-<x-layouts.app title="Contact" description="Hubungi kami untuk pertanyaan proyek, kerja sama, atau karier.">
+<x-layouts.app title="Contact" description="Get in touch about a project, a collaboration, or a career.">
     <div class="container-page grid gap-14 py-14 md:grid-cols-12 md:py-20">
 
         {{-- Informasi kontak dari Website Settings (mockup): Location, Email, General information --}}
@@ -43,8 +43,8 @@
 
             @if (session('contact_sent'))
                 <div role="status" class="border border-ink p-6">
-                    <p class="text-h3 font-semibold">Terima kasih, pesan Anda terkirim.</p>
-                    <p class="mt-2 text-ink-muted">Kami akan membalas ke email yang Anda berikan.</p>
+                    <p class="text-h3 font-semibold">Thank you, your message has been sent.</p>
+                    <p class="mt-2 text-ink-muted">We will reply to the email address you provided.</p>
                 </div>
             @else
                 @error('form')

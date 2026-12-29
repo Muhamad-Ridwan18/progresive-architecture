@@ -113,13 +113,13 @@ class RecruitmentTest extends TestCase
 
         $this->get(route('careers.show', $open))
             ->assertOk()
-            ->assertSee('Nama lengkap')
-            ->assertSee('Kirim lamaran');
+            ->assertSee('Full name')
+            ->assertSee('Submit application');
 
         $this->get(route('careers.show', $closed))
             ->assertOk()
-            ->assertDontSee('Kirim lamaran')
-            ->assertSee('sudah ditutup');
+            ->assertDontSee('Submit application')
+            ->assertSee('This vacancy is closed');
     }
 
     // ---- Mengirim lamaran -----------------------------------------------------------------

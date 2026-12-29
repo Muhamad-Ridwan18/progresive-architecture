@@ -115,7 +115,7 @@ class PublicSiteTest extends TestCase
 
     public function test_empty_state(): void
     {
-        $this->get('/projects')->assertOk()->assertSee('Belum ada proyek');
+        $this->get('/projects')->assertOk()->assertSee('No projects have been published');
     }
 
     // ---------------------------------------------------------------- kategori

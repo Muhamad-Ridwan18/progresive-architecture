@@ -1,4 +1,4 @@
-<x-layouts.app title="Careers" description="Come and join us. Lowongan terbuka dan lamar langsung dari halaman lowongan, tanpa membuat akun.">
+<x-layouts.app title="Careers" description="Come and join us. Open vacancies; apply directly from each vacancy page, no account needed.">
 
     {{-- Tab News (mockup): Careers berada di bawah News. --}}
     <div class="border-b border-line">
@@ -34,7 +34,7 @@
 
                 @if ($vacancies->isEmpty())
                     <p class="py-12 text-ink-muted">
-                        {{ $activeCategory ? 'Tidak ada lowongan yang cocok dengan filter ini.' : 'Belum ada lowongan terbuka saat ini.' }}
+                        {{ $activeCategory ? 'No vacancies match this filter.' : 'There are no open vacancies right now.' }}
                     </p>
                 @else
                     <ul>

@@ -1,4 +1,4 @@
-<x-layouts.app :title="$active ? $active->name.' — News' : 'News'" description="Insights, penghargaan, dan publikasi dari studio.">
+<x-layouts.app :title="$active ? $active->name.' — News' : 'News'" description="Insights, awards, and publications from the studio.">
 
     {{-- Tab News (mockup): kategori artikel dan Careers. Berupa tautan agar bekerja tanpa JavaScript. --}}
     <div class="border-b border-line">

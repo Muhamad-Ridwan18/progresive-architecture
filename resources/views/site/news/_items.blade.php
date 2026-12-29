@@ -43,7 +43,7 @@
     @endif
 @empty
     @if ($offset === 0)
-        <p class="col-span-1 py-12 text-ink-muted md:col-span-3">Belum ada artikel di kategori ini.</p>
+        <p class="col-span-1 py-12 text-ink-muted md:col-span-3">There are no articles in this category yet.</p>
     @endif
 @endforelse
 

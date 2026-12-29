@@ -28,9 +28,9 @@
     <div>
         @if (in_array($type, [FormFieldType::Radio, FormFieldType::Checkbox], true) && $options !== [])
             <fieldset @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif>
-                <legend class="label text-ink-muted">{{ $field['label'] }}@unless ($required) <span class="normal-case tracking-normal">(opsional)</span>@endunless</legend>
+                <legend class="label text-ink-muted">{{ $field['label'] }}@unless ($required) <span class="normal-case tracking-normal">(optional)</span>@endunless</legend>
         @else
-            <label for="{{ $id }}" class="label text-ink-muted">{{ $field['label'] }}@unless ($required) <span class="normal-case tracking-normal">(opsional)</span>@endunless</label>
+            <label for="{{ $id }}" class="label text-ink-muted">{{ $field['label'] }}@unless ($required) <span class="normal-case tracking-normal">(optional)</span>@endunless</label>
         @endif
 
         @if ($field['description'] ?? null)
@@ -59,7 +59,7 @@
             @case(FormFieldType::Dropdown)
                 <select id="{{ $id }}" name="answers[{{ $key }}]" @required($required) class="{{ $inputClass }}"
                         @if ($errors->has($errorKey)) aria-invalid="true" @endif>
-                    <option value="">{{ $field['placeholder'] ?: 'Pilih salah satu' }}</option>
+                    <option value="">{{ $field['placeholder'] ?: 'Choose one' }}</option>
                     @foreach ($options as $option)
                         <option value="{{ $option }}" @selected(old('answers.'.$key) === $option)>{{ $option }}</option>
                     @endforeach
@@ -126,7 +126,7 @@
                                                class="mt-1 block w-full border-0 border-b border-ink bg-transparent px-0 py-2">
                                     </label>
                                 @endforeach
-                                <button type="button" data-repeater-remove hidden class="label w-fit text-ink-muted hover:text-ink">Hapus</button>
+                                <button type="button" data-repeater-remove hidden class="label w-fit text-ink-muted hover:text-ink">Remove</button>
                             </div>
                         @endforeach
                     </div>
@@ -139,10 +139,10 @@
                                            class="mt-1 block w-full border-0 border-b border-ink bg-transparent px-0 py-2">
                                 </label>
                             @endforeach
-                            <button type="button" data-repeater-remove class="label w-fit text-ink-muted hover:text-ink">Hapus</button>
+                            <button type="button" data-repeater-remove class="label w-fit text-ink-muted hover:text-ink">Remove</button>
                         </div>
                     </template>
-                    <button type="button" data-repeater-add hidden class="label underline underline-offset-4">+ Tambah baris</button>
+                    <button type="button" data-repeater-add hidden class="label underline underline-offset-4">+ Add row</button>
                 </div>
                 @break
         @endswitch

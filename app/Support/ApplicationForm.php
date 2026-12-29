@@ -42,11 +42,11 @@ class ApplicationForm
     public static function defaultFields(): array
     {
         return [
-            self::field(FormFieldType::Text, 'Nama lengkap', required: true, key: 'full_name'),
+            self::field(FormFieldType::Text, 'Full name', required: true, key: 'full_name'),
             self::field(FormFieldType::Email, 'Email', required: true, key: 'email'),
-            self::field(FormFieldType::Phone, 'Nomor telepon', required: true, key: 'phone'),
+            self::field(FormFieldType::Phone, 'Phone number', required: true, key: 'phone'),
             self::field(FormFieldType::File, 'CV (PDF)', required: true, key: 'cv', extra: ['accept' => ['pdf'], 'max_mb' => 5]),
-            self::field(FormFieldType::Textarea, 'Surat lamaran', required: false, key: 'cover_letter'),
+            self::field(FormFieldType::Textarea, 'Cover letter', required: false, key: 'cover_letter'),
         ];
     }
 
@@ -274,7 +274,7 @@ class ApplicationForm
         };
 
         return [
-            'name' => $first(FormFieldType::Text) ?? 'Pelamar',
+            'name' => $first(FormFieldType::Text) ?? 'Applicant',
             'email' => $first(FormFieldType::Email) ?? '',
             'phone' => $first(FormFieldType::Phone),
         ];

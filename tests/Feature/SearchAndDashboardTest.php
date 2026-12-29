@@ -111,15 +111,15 @@ class SearchAndDashboardTest extends TestCase
         $this->get('/search?q=fasad')->assertSee('Judul biasa');
 
         // "%" dari pengguna adalah teks biasa, bukan pencocok semua.
-        $this->get('/search?q=%25%25')->assertSee('Tidak ada hasil');
+        $this->get('/search?q=%25%25')->assertSee('No results');
     }
 
     public function test_short_queries_return_nothing_and_ask_for_more_letters(): void
     {
         $this->liveProject('Gedung A');
 
-        $this->get('/search?q=g')->assertOk()->assertSee('minimal 2 huruf')->assertDontSee('Gedung A');
-        $this->get('/search')->assertOk()->assertSee('mulai mencari');
+        $this->get('/search?q=g')->assertOk()->assertSee('at least 2 letters')->assertDontSee('Gedung A');
+        $this->get('/search')->assertOk()->assertSee('start searching');
     }
 
     public function test_type_filter_limits_the_full_results_page(): void

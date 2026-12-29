@@ -1,13 +1,13 @@
 @use('App\Support\ContactSubjects')
-Pesan baru dari formulir kontak website.
+New message from the website contact form.
 
-Nama    : {{ $senderName }}
+Name    : {{ $senderName }}
 Email   : {{ $senderEmail }}
-Telepon : {{ $senderPhone ?: '-' }}
-Subjek  : {{ ContactSubjects::label($subjectKey) }}
+Phone   : {{ $senderPhone ?: '-' }}
+Subject : {{ ContactSubjects::label($subjectKey) }}
 
 ------------------------------------------------------------
 {{ $body }}
 ------------------------------------------------------------
 
-Anda dapat membalas email ini; balasan akan langsung ke {{ $senderEmail }}.
+You can reply to this email; your reply goes straight to {{ $senderEmail }}.

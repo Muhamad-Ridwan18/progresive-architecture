@@ -125,8 +125,8 @@ if (grid) {
             sentinel.insertAdjacentHTML(
                 'beforebegin',
                 '<div data-retry class="col-span-1 py-10 text-center md:col-span-12">' +
-                    '<p class="text-ink-muted">Proyek belum dapat dimuat.</p>' +
-                    '<button type="button" class="label mt-3 underline">Coba lagi</button></div>',
+                    '<p class="text-ink-muted">Projects could not be loaded.</p>' +
+                    '<button type="button" class="label mt-3 underline">Try again</button></div>',
             );
             grid.querySelector('[data-retry] button')?.addEventListener('click', () => {
                 observer?.disconnect();

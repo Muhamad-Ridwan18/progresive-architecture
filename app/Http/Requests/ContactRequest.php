@@ -28,9 +28,9 @@ class ContactRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Nomor telepon hanya boleh berisi angka dan tanda + - ( ) .',
-            'subject.in' => 'Pilih salah satu subjek yang tersedia.',
-            'message.min' => 'Pesan terlalu singkat (minimal 10 karakter).',
+            'phone.regex' => 'The phone number may only contain digits and the characters + - ( ) .',
+            'subject.in' => 'Please choose one of the available subjects.',
+            'message.min' => 'The message is too short (minimum 10 characters).',
         ];
     }
 

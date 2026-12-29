@@ -72,7 +72,7 @@ class CareerController extends Controller
         // Lowongan Closed atau lewat deadline tidak menerima lamaran (SRS FR-FE-086).
         if (! $vacancy->isOpen()) {
             return redirect()->route('careers.show', $vacancy)
-                ->withErrors(['form' => 'Lowongan ini sudah ditutup dan tidak menerima lamaran.']);
+                ->withErrors(['form' => 'This vacancy is closed and no longer accepts applications.']);
         }
 
         $fields = $submit->formFor($vacancy);
@@ -81,8 +81,8 @@ class CareerController extends Controller
         $validated = Validator::make(
             $request->all(),
             [...$validation['rules'], 'consent' => ['accepted']],
-            ['consent.accepted' => 'Anda perlu menyetujui pemrosesan data untuk keperluan rekrutmen.'],
-            [...$validation['attributes'], 'consent' => 'persetujuan'],
+            ['consent.accepted' => 'You need to agree to your data being processed for recruitment purposes.'],
+            [...$validation['attributes'], 'consent' => 'consent'],
         )->validate();
 
         $application = $submit->handle(

@@ -219,7 +219,7 @@ class AboutTest extends TestCase
 
     public function test_unpublished_page_shows_a_placeholder_and_does_not_write_to_the_database(): void
     {
-        $this->get('/')->assertOk()->assertSee('sedang disiapkan')->assertSee('noindex', false);
+        $this->get('/')->assertOk()->assertSee('being prepared')->assertSee('noindex', false);
 
         $this->assertSame(0, AboutPage::count(), 'Kunjungan publik tidak boleh membuat baris.');
     }

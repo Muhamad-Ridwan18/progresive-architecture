@@ -30,7 +30,7 @@
     </article>
 @empty
     @if ($offset === 0)
-        <p class="col-span-1 py-24 text-ink-muted md:col-span-12">Belum ada proyek yang dipublikasikan.</p>
+        <p class="col-span-1 py-24 text-ink-muted md:col-span-12">No projects have been published yet.</p>
     @endif
 @endforelse
 
