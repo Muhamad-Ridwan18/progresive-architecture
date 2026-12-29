@@ -59,6 +59,9 @@ class HomepageIsAboutTest extends TestCase
 
         $this->assertLessThan(strpos($main, 'Teks pengantar perusahaan.'), strpos($main, 'Company statistics'));
         $this->assertStringNotContainsString('>Studio<', $html);
+        $this->assertStringContainsString('<h2 class="label text-ink-muted md:col-span-3">About</h2>', $html);
+        $this->assertStringContainsString('id="about"', $html);
+        $this->assertStringContainsString('href="'.route('home').'#about"', $html);
         // Judul tetap ada untuk pembaca layar dan mesin pencari, tetapi tidak tampil sebagai judul besar.
         $this->assertStringContainsString('<h1 class="sr-only">Judul Besar Lama</h1>', $html);
     }

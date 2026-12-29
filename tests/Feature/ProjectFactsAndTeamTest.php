@@ -218,7 +218,7 @@ class ProjectFactsAndTeamTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $menu = substr($html, strpos($html, 'id="site-menu"'), strpos($html, '</nav>', strpos($html, 'id="site-menu"')) - strpos($html, 'id="site-menu"'));
 
-        foreach (['Projects', 'About', 'News', 'Contact'] as $item) {
+        foreach (['Home', 'About', 'News', 'Contact'] as $item) {
             $this->assertStringContainsString($item, $menu);
         }
 

@@ -63,28 +63,32 @@
         </section>
     @endif
 
-    {{-- Company Statistics --}}
-    @if ($content['statistics'])
-        <section class="container-page mt-10 md:mt-14" aria-label="Company statistics">
-            <dl class="grid gap-x-12 gap-y-12 {{ $statColumns }}">
-                @foreach ($content['statistics'] as $stat)
-                    <div class="flex flex-col-reverse border-t-2 border-ink pt-4">
-                        <dt class="mt-3 text-small text-ink-muted">{{ $stat['label'] }}</dt>
-                        <dd class="text-display font-medium leading-none tracking-[-0.02em] md:text-display">{{ $stat['value'] }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-        </section>
-    @endif
+    {{-- Tujuan tautan menu "About": bagian tepat di bawah carousel (statistik dan pengantar). --}}
+    <div id="about" class="scroll-mt-[var(--header-height)]">
+        {{-- Company Statistics --}}
+        @if ($content['statistics'])
+            <section class="container-page mt-10 md:mt-14" aria-label="Company statistics">
+                <dl class="grid gap-x-12 gap-y-12 {{ $statColumns }}">
+                    @foreach ($content['statistics'] as $stat)
+                        <div class="flex flex-col-reverse border-t-2 border-ink pt-4">
+                            <dt class="mt-3 text-small text-ink-muted">{{ $stat['label'] }}</dt>
+                            <dd class="text-display font-medium leading-none tracking-[-0.02em] md:text-display">{{ $stat['value'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </section>
+        @endif
 
-    <h1 class="sr-only">{{ $overview['heading'] ?: 'About' }}</h1>
+        <h1 class="sr-only">{{ $overview['heading'] ?: 'About' }}</h1>
 
-    {{-- Pengantar perusahaan (Company Overview): langsung teksnya, tanpa judul besar dan label "Studio". --}}
-    @if ($overview['body'])
-        <section class="container-page {{ $gap }} md:grid md:grid-cols-12 md:gap-x-6">
-            <x-prose :text="$overview['body']" class="max-w-[68ch] text-lead md:col-span-8 md:col-start-4" />
-        </section>
-    @endif
+        {{-- Pengantar perusahaan (Company Overview): label "About" dan teksnya, tanpa judul besar. --}}
+        @if ($overview['body'])
+            <section class="container-page {{ $gap }} grid gap-6 md:grid-cols-12 md:gap-x-6">
+                <h2 class="label text-ink-muted md:col-span-3">About</h2>
+                <x-prose :text="$overview['body']" class="max-w-[68ch] text-lead md:col-span-8" />
+            </section>
+        @endif
+    </div>
 
     {{-- Company History --}}
     @if ($hasHistory)

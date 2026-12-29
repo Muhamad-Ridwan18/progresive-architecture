@@ -48,8 +48,24 @@ if (toggle && menu && close) {
 
     // Pindah halaman lewat tautan menu: tidak perlu menutup manual, tetapi kembalikan scroll body.
     menu.addEventListener('click', (event) => {
-        if (event.target.closest('a')) {
-            document.body.style.overflow = '';
+        const link = event.target.closest('a');
+
+        if (!link) {
+            return;
+        }
+
+        document.body.style.overflow = '';
+
+        // Tautan ke bagian di halaman yang sedang dibuka (mis. "About" di homepage): tutup menu lalu geser halus ke
+        // bagian itu tanpa memuat ulang halaman.
+        const target = link.hash && link.pathname === location.pathname ? document.querySelector(link.hash) : null;
+
+        if (target) {
+            event.preventDefault();
+            menu.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+            target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            history.pushState({}, '', link.hash);
         }
     });
 

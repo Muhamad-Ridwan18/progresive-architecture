@@ -28,8 +28,8 @@
     // Menu mengikuti company profile: Home, About, News, Contact (Team ada di dalam About). Careers berada di bawah News
     // (tab pada halaman News), tetapi tetap dapat dibuka langsung di /careers.
     $menu = [
-        ['Projects', route('projects.index'), request()->routeIs('projects.*')],
-        ['About', route('home'), request()->routeIs('home')],
+        ['Home', route('projects.index'), request()->routeIs('projects.*')],
+        ['About', route('home').'#about', request()->routeIs('home')],
         ['News', route('news'), request()->routeIs('news', 'news.*', 'careers', 'careers.*')],
         ['Contact', route('contact'), request()->routeIs('contact')],
     ];
