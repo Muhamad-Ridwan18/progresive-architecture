@@ -1,7 +1,7 @@
 /**
  * Carousel cover proyek di bagian atas halaman About (homepage). Deretan foto scroll-snap penuh lebar yang tetap
- * dapat digeser tanpa JavaScript; dengan JavaScript ada panah, titik penanda, putar otomatis (berhenti saat disorot/difokus atau
- * bila pengguna memilih reduced motion), dan panah keyboard.
+ * dapat digeser tanpa JavaScript; dengan JavaScript ada panah, titik penanda, putar otomatis (berhenti saat disorot atau difokus keyboard;
+ * bila pengguna memilih reduced motion, foto berganti tanpa animasi geser), dan panah keyboard.
  */
 const root = document.querySelector('[data-carousel]');
 
@@ -29,7 +29,7 @@ if (root) {
     const start = () => {
         stop();
 
-        if (count > 1 && !paused && !reducedMotion.matches && !document.hidden) {
+        if (count > 1 && !paused && !document.hidden) {
             timer = window.setInterval(() => goTo(current() + 1), INTERVAL);
         }
     };
@@ -83,11 +83,13 @@ if (root) {
 
     root.addEventListener('mouseenter', () => pause(true));
     root.addEventListener('mouseleave', () => pause(false));
-    root.addEventListener('focusin', () => pause(true));
+    // Hanya fokus keyboard yang menghentikan putar otomatis; fokus akibat klik panah tidak boleh menghentikannya selamanya.
+    root.addEventListener('focusin', (event) => pause(event.target.matches(':focus-visible')));
     root.addEventListener('focusout', () => pause(false));
     // Setelah pengguna menggeser sendiri, mulai hitung ulang dari sana.
     track.addEventListener('pointerdown', () => pause(true));
     track.addEventListener('pointerup', () => pause(false));
+    track.addEventListener('pointercancel', () => pause(false));
     document.addEventListener('visibilitychange', start);
     window.addEventListener('resize', () => track.scrollTo({ left: current() * track.clientWidth, behavior: 'auto' }));
 
